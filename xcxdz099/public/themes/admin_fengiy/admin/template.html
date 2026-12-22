@@ -1,0 +1,311 @@
+<include file="public@header" />
+<script type="text/html" id="photos-item-tpl">
+	<li id="saved-image{id}">
+		<input id="photos-{id}" type="hidden" name="thumb[]" value="{filepath}">
+		<img id="photo-{id}-preview" src="{preview_url}" style="height:80px; width: 80px;">
+		<div>
+			<a href="javascript:uploadOneImage('图片上传','#photos-{id}');">替换</a>
+			<a href="javascript:(function(){$('#saved-image{id}').remove();})();">移除</a>
+		</div>
+	</li>
+</script>
+<style>
+	.cate-list {
+		z-index: 1000;
+	}
+</style>
+</head>
+<body>
+<div class="wrap js-check-wrap">
+	<form method="post" class="layui-form form-horizontal js-ajax-form margin-top-20">
+		<fieldset>
+			<div class="form-group">
+				<label class="col-sm-2 control-label"><span class="form-required">*</span>分类</label>
+				<div class="col-md-3 col-sm-5 cate-list">
+					<select name="p_cate_id" id="one" lay-verify="required" lay-search lay-filter="one">
+						<option value="0"></option>
+					</select>
+				</div>
+				<div class="col-md-3 col-sm-5 cate-list">
+					<select name="cate_id" id="two" lay-verify="required" lay-search lay-filter="two">
+						<option value="0"></option>
+					</select>
+				</div>
+			</div>
+
+			<div class="form-group">
+				<label class="col-sm-2 control-label"><span class="form-required">*</span>封面</label>
+				<div class="col-md-6 col-sm-10">
+					<input type="hidden" name="image" id="thumb" value="{$info.image|default=''}">
+					<a href="javascript:uploadOneImage('图片上传','#thumb');">
+						<if condition="empty($info['image'])">
+							<img src="__TMPL__/public/assets/images/default-thumbnail.png" id="thumb-preview" width="135" style="cursor: hand"/>
+							<else/>
+							<img src="{:cmf_get_image_preview_url($info['image'])}" id="thumb-preview" width="135" style="cursor: hand"/>
+						</if>
+					</a>
+					<input type="button" class="btn btn-sm" onclick="$('#thumb-preview').attr('src','__TMPL__/public/assets/images/default-thumbnail.png');$('#thumb').val('');return false;" value="取消图片">
+				</div>
+			</div>
+
+			<div class="form-group">
+				<label class="col-sm-2 control-label"><span class="form-required">*</span>相册</label>
+				<div class="col-md-6 col-sm-10">
+					<div class="help-block text-danger">尺寸750x750px,长按图片可左右拖动,调整图片顺序</div>
+					<ul id="photos" class="pic-list list-unstyled form-inline">
+						<notempty name="info.thumb">
+							<foreach name="info.thumb" item="vo">
+								<li id="saved-image{$key}" style="cursor:pointer; margin-bottom: 5px; margin-right: 10px;">
+									<input id="photo-{$key}" type="hidden" name="thumb[]" value="{$vo}">
+									<img id="photo-{$key}-preview" src="{:cmf_get_image_preview_url($vo)}" style="height:80px;width: 80px;" onclick="parent.imagePreviewDialog('{$info.show_thumb}',{$key})">
+									<div>
+										<a href="javascript:uploadOneImage('图片上传','#photo-{$key}');">替换</a>
+										<a href="javascript:(function(){$('#saved-image{$key}').remove();})();">移除</a>
+									</div>
+								</li>
+							</foreach>
+						</notempty>
+						<a href="javascript:uploadMultiImage('图片上传','#photos','photos-item-tpl');" class="btn btn-default btn-upload upload-box">
+							<i class="layui-icon layui-icon-upload u-font-md"></i>
+							<div>选择图片</div>
+						</a>
+					</ul>
+				</div>
+			</div>
+
+			<div class="form-group">
+				<label class="col-sm-2 control-label">视频:</label>
+                <div class="col-md-6 col-sm-10" style="display: flex">
+                    <input id="file-video" class="form-control" type="text" name="video" value="{$info.video|default=''}" placeholder="请上传视频文件" style="width: 200px;">
+                    <notempty name="info.video">
+                        <span class="cursor" id="file-video-preview" onclick="videoPreviewDialog('{:cmf_get_file_download_url($info.video)}')" target="_blank" style="margin-left: 10px;margin-top: 7px">预览</span>
+                    </notempty>
+                    <a href="javascript:uploadOne('文件上传','#file-video','video');" style="margin-left: 10px;margin-top: 7px">上传</a>
+                </div>
+			</div>
+
+			<div class="form-group">
+				<label class="col-sm-2 control-label"><span class="form-required">*</span>虚拟销量</label>
+				<div class="col-md-6 col-sm-10">
+					<input type="number" class="form-control" name="show_sell_count" value="{$info.show_sell_count|default=''}" placeholder="请输入" required>
+				</div>
+			</div>
+
+			<div class="form-group">
+				<label class="col-sm-2 control-label"><span class="form-required">*</span>类型</label>
+				<div class="col-md-6 col-sm-10">
+					<input lay-filter="typeRadio" type="radio" name="type" value="1" title="通用" <if condition="$info.type==1">checked</if>>
+					<input lay-filter="typeRadio" type="radio" name="type" value="2" title="商品" <if condition="$info.type==2">checked</if>>
+				</div>
+			</div>
+
+			<div class="form-group">
+				<label class="col-sm-2 control-label"><span class="form-required">*</span>选择</label>
+				<div class="col-md-6 col-sm-10">
+					<select name="goods_id" class="form-control" lay-search>
+						<foreach name="goods_list" item="vo">
+							<option value="{$vo.id}" <if condition="($info.goods_id ?? 0) == $vo.id">selected</if>>{$vo.goods_name}</option>
+						</foreach>
+					</select>
+				</div>
+			</div>
+
+			<div class="form-group">
+				<label class="col-sm-2 control-label"><span class="form-required">*</span>详情</label>
+				<div class="col-md-6 col-sm-10">
+					<script type="text/plain" id="content" name="content">{$info.content|default=''}</script>
+				</div>
+			</div>
+
+			<div class="form-group">
+				<label class="col-sm-2 control-label"><span class="form-required">*</span>地址</label>
+				<div class="col-md-6 col-sm-10">
+					<div style="display: flex;">
+						<input type="text" class="form-control" name="address" id="address" value="{$info.address|default=''}" placeholder="请输入地址后点击搜索" required>
+						<a class="btn btn-primary" href="javascript:;" style="margin-left: 10px;" onclick="searchAddress()">搜索</a>
+						<input type="hidden" id="longitude" name="longitude" value="{$info.longitude|default='0.000000'}">
+						<input type="hidden" id="latitude"  name="latitude"  value="{$info.latitude|default='0.000000'}">
+					</div>
+					<div id="container"></div>
+					<div class="help-block text-muted" style="margin-top:5px;">点击地图可重新定位并回填地址</div>
+				</div>
+			</div>
+		</fieldset>
+	</form>
+</div>
+<script src="__STATIC__/js/admin.js"></script>
+<script type="text/javascript" src="__STATIC__/js/ueditor/ueditor.config.js"></script>
+<script type="text/javascript" src="__STATIC__/js/ueditor/ueditor.all.min.js"></script>
+<script type="text/javascript" src="__STATIC__/js/ueditor/xiumi/xiumi-ue-dialog-v5.js"></script>
+<link rel="stylesheet" type="text/css" href="__STATIC__/js/ueditor/xiumi/xiumi-ue-v5.css" />
+<script src="https://map.qq.com/api/gljs?v=1.exp&key=6UIBZ-ICHC4-ETRUH-K25IF-IE3OS-FYBQS"></script>
+<script type="text/javascript">
+	$(function () {
+		//商品详情
+		editorcontent = new baidu.editor.ui.Editor();
+		editorcontent.render('content');
+		try {
+			editorcontent.sync();
+		} catch (err) {
+		}
+	});
+</script>
+<script>
+	// 多图拖拽排序
+	new Sortable(photos, {
+		animation: 150,
+		ghostClass: 'blue-background-class'
+	});
+
+	//单选
+	var type = $("input[name='type']:checked").val();
+
+	//多框数组
+	var thumb = $("input[name='thumb[]']").map(function () {
+		return $(this).val();
+	}).get();
+
+	//二级分类
+	layui.use('form', function () {
+		var form = layui.form;
+
+		var one = $("#one"),
+				two = $("#two"),
+				one_id = "{$info['p_cate_id'] ?? 0}",
+				two_id = "{$info['cate_id'] ?? 0}",
+				dataList = [];
+
+		$.ajax({
+            url: '/admin/Goods/getGoodsCategory',
+			type: "GET",
+			async: false,
+			success: function (res) {
+				if (res.code === 1) {
+					dataList = res.data;
+				} else {
+					layer.msg(res.msg, {icon: 7});
+				}
+			}
+		});
+
+		//初始将省份数据赋予
+		for (var i = 0; i < dataList.length; i++) {
+			addEle(one, dataList[i].code, dataList[i].name, 'one');
+			if (dataList[i].code == one_id) {
+				for (var c = 0; c < dataList[i].childList.length; c++) {
+					addEle(two, dataList[i].childList[c].code, dataList[i].childList[c].name, 'two');
+				}
+			}
+		}
+
+		//赋予完成 重新渲染select
+		form.render('select');
+
+		//向select中 追加内容
+		function addEle(ele, value, name, type) {
+			var optionStr;
+			if (type == 'one' && value == one_id) {
+				optionStr = "<option value=" + value + " selected>" + name + "</option>";
+			} else if (type == 'two' && value == two_id) {
+				optionStr = "<option value=" + value + " selected>" + name + "</option>";
+			} else {
+				optionStr = "<option value=" + value + " >" + name + "</option>";
+			}
+
+			ele.append(optionStr);
+		}
+
+		//移除select中所有项 赋予初始值
+		function removeEle(ele) {
+			ele.find("option").remove();
+			var optionStar = "<option value=" + "0" + "></option>";
+			ele.append(optionStar);
+		}
+
+		var isCode,
+				isChildItem;
+
+		//选定省份后 将该省份的数据读取追加上
+		form.on('select(one)', function (data) {
+			isCode = data.value;
+			$.each(dataList, function (i, item) {
+				if (isCode == item.code) {
+					isChildItem = i;
+					return isChildItem;
+				}
+			});
+			removeEle(two);
+			$.each(dataList[isChildItem].childList, function (i, item) {
+				addEle(two, item.code, item.name, 'two');
+			})
+			//重新渲染select
+			form.render('select');
+		})
+	})
+
+	// 默认中心点（北京）
+	var already_lat  = parseFloat($("#latitude").val())  || 39.916706;
+	var already_lng  = parseFloat($("#longitude").val()) || 116.403119;
+	var center       = new TMap.LatLng(already_lat, already_lng);
+
+	var map = new TMap.Map(document.getElementById('container'), {
+		center: center,
+		zoom: 17,
+		viewMode: '3D'
+	});
+	var markerLayer = new TMap.MultiMarker({id: 'marker-layer', map: map});
+
+	// 已有经纬度则放一个标记
+	if (parseFloat($("#latitude").val()) > 0 && parseFloat($("#longitude").val()) > 0) {
+		addMarker(center, "current");
+	}
+
+	// 点击地图：拿经纬度 + 逆解析地址
+	map.on("click", function (evt) {
+		var lat = evt.latLng.getLat().toFixed(6);
+		var lng = evt.latLng.getLng().toFixed(6);
+		$("#latitude").val(lat);
+		$("#longitude").val(lng);
+		removeMarker("search_res");
+		removeMarker("current");
+		addMarker(new TMap.LatLng(lat, lng), "search_res");
+		$.get("{:url('AppInfo/reverse_address')}", {lnglat: lat + "," + lng}, function (res) {
+			try { res = JSON.parse(res); } catch (e) {}
+			if (res && res.status === 0 && res.result && res.result.formatted_addresses) {
+				$("#address").val(res.result.formatted_addresses.recommend);
+			}
+		});
+	});
+
+	function addMarker(latLng, id) {
+		markerLayer.add({id: id, position: latLng});
+		map.setCenter(latLng);
+	}
+	function removeMarker(id) {
+		markerLayer.remove(id);
+	}
+
+	// 输入地址 → 拿经纬度 + 放标记
+	function searchAddress() {
+		var address = $.trim($("#address").val());
+		if (!address) {
+			layer.msg('请先输入地址', {icon: 7});
+			return;
+		}
+		$.get("{:url('AppInfo/search_address')}", {address: address}, function (res) {
+			try { res = JSON.parse(res); } catch (e) {}
+			if (res && res.status === 0 && res.result && res.result.location) {
+				var loc = res.result.location;
+				$("#longitude").val(loc.lng);
+				$("#latitude").val(loc.lat);
+				removeMarker("search_res");
+				removeMarker("current");
+				addMarker(new TMap.LatLng(loc.lat, loc.lng), "search_res");
+			} else {
+				layer.msg(res && res.message ? res.message : '未找到该地址', {icon: 7});
+			}
+		});
+	}
+</script>
+</body>
+</html>

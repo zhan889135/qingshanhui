@@ -1,0 +1,103 @@
+<include file="public@header"/>
+</head>
+<body>
+<div class="wrap js-check-wrap">
+    <ul class="nav nav-tabs">
+        <li><a href="{:url('WechatMenu/index',array('parent_id'=>$parent_id))}">列表</a></li>
+        <li class="active"><a>添加</a></li>
+    </ul>
+    <form method="post" class="form-horizontal js-ajax-form margin-top-20 layui-form" action="{:url('WechatMenu/add')}">
+        <div class="form-group">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>菜单名称:</label>
+            <div class="col-md-6 col-sm-10">
+                <input type="text" class="form-control" name="name" value="{$info.name|default=''}">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>类型:</label>
+            <div class="col-md-6 col-sm-10">
+                <select name="type" class="form-control" lay-filter="type" id="type">
+                    <option value = "">无</option>
+                    <foreach name="button_type_list" item="vo">
+                        <option value = "{$key}" <if condition="isset($info.type) && $key == $info.type">selected</if>>{$vo}</option>
+                    </foreach>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group show_type show_type_click">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>关键字:</label>
+            <div class="col-md-6 col-sm-10">
+                <input type="text" class="form-control" name="key" value="{$info.key|default=''}">
+            </div>
+        </div>
+
+        <div class="form-group show_type show_type_click">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>回复内容:</label>
+            <div class="col-md-6 col-sm-10">
+                <input type="text" class="form-control" name="reply_content" value="{$info.reply_content|default=''}">
+            </div>
+        </div>
+
+        <div class="form-group show_type show_type_view">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>链接:</label>
+            <div class="col-md-6 col-sm-10">
+                <input type="text" class="form-control" name="url" value="{$info.url|default=''}">
+            </div>
+        </div>
+
+        <div class="form-group show_type show_type_miniprogram">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>小程序的appid:</label>
+            <div class="col-md-6 col-sm-10">
+                <input type="text" class="form-control" name="appid" value="{$info.appid|default=''}">
+            </div>
+        </div>
+
+        <div class="form-group show_type show_type_miniprogram">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>小程序页面路径:</label>
+            <div class="col-md-6 col-sm-10">
+                <input type="text" class="form-control" name="pagepath" value="{$info.pagepath|default=''}">
+            </div>
+        </div>
+
+        <div class="form-group show_type show_type_article_id">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>上传图片:</label>
+            <div class="col-md-6 col-sm-10">
+                <input type="hidden" name="thumb" id="thumb" value="{$info.thumb|default=''}">
+                <a href="javascript:uploadOneImage('图片上传','#thumb');">
+                    <notempty name="data.thumb">
+                        <img src="{:cmf_get_image_preview_url($info.thumb)}" id="thumb-preview" width="80" style="cursor: hand"/>
+                        <else />
+                        <img src="__TMPL__/public/assets/images/default-image.png" id="thumb-preview" width="80" style="cursor: hand"/>
+                    </notempty>
+                </a>
+                <input type="button" class="btn btn-sm" onclick="$('#thumb-preview').attr('src','__TMPL__/public/assets/images/default-image.png');$('#thumb').val('');return false;" value="取消图片">
+            </div>
+        </div>
+
+        <div class="col-sm-offset-2 col-sm-10">
+            <input type="hidden" class="form-control" name="parent_id" value="{$parent_id}">
+            <button type="submit" class="btn btn-primary js-ajax-submit">{:lang("ADD")}</button>
+            <a class="btn btn-default" href="{:url('WechatMenu/index',array('parent_id'=>$parent_id))}">{:lang('BACK')}</a>
+        </div>
+    </form>
+</div>
+<script src="__STATIC__/js/admin.js"></script>
+<script>
+    layui.use(['layer', 'form'], function () {
+        let layer = layui.layer, form = layui.form;
+        const type = $("#type").val();
+        setShow(type)
+        form.on('select(type)', function (data) {
+            setShow(data.value)
+        })
+
+        function setShow(type) {
+            $('.show_type').hide();
+            $('.show_type_' + type).show();
+        }
+    });
+</script>
+</body>
+</html>

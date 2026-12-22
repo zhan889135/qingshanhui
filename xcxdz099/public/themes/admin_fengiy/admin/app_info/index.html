@@ -1,0 +1,246 @@
+<include file="public@header"/>
+</head>
+<body>
+<div class="wrap">
+    <ul class="nav nav-tabs">
+        <li {$type==1?"class='active'":''}><a href="{:url('AppInfo/index',array('type'=>1))}">基础信息</a></li>
+        <li {$type==2?"class='active'":''}><a href="{:url('AppInfo/index',array('type'=>2))}">售后信息</a></li>
+        <li {$type==3?"class='active'":''}><a href="{:url('AppInfo/index',array('type'=>3))}">积分抵扣</a></li>
+        <li {$type==4?"class='active'":''}><a href="{:url('AppInfo/index',array('type'=>4))}">签到设置</a></li>
+        <li {$type==5?"class='active'":''}><a href="{:url('AppInfo/index',array('type'=>5))}">赠送优惠券</a></li>
+        <li {$type==6?"class='active'":''}><a href="{:url('AppInfo/index',array('type'=>6))}">新人优惠券</a></li>
+    </ul>
+    <form method="post" class="form-horizontal js-ajax-form margin-top-20" action="{:url('AppInfo/index')}">
+        <input type="hidden" name="type" value="{$type}">
+        <if condition="$type == 1">
+            <div class="form-group">
+                <label class="col-sm-2 control-label"><span class="form-required">*</span>应用名称</label>
+                <div class="col-md-6 col-sm-10">
+                    <input type="text" class="form-control" name="app_name" value="{$info.app_name|default=''}" required>
+                    <span class="field-desc">微信公众号/小程序名称</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-2 control-label"><span class="form-required">*</span>应用LOGO</label>
+                <div class="col-md-6 col-sm-10">
+                    <input type="hidden" name="app_logo" id="thumb" value="{$info.app_logo|default=''}">
+                    <a href="javascript:uploadOneImage('图片上传','#thumb');">
+                        <if condition="empty($info['app_logo'])">
+                            <img src="__TMPL__/public/assets/images/default-thumbnail.png" id="thumb-preview" width="135" style="cursor: hand"/>
+                            <else/>
+                            <img src="{:cmf_get_image_preview_url($info['app_logo'])}" id="thumb-preview" width="135" style="cursor: hand"/>
+                        </if>
+                    </a>
+                    <input type="button" class="btn btn-sm" onclick="$('#thumb-preview').attr('src','__TMPL__/public/assets/images/default-thumbnail.png');$('#thumb').val('');return false;" value="取消图片">
+                </div>
+            </div>
+            <if condition="APP_DEBUG">
+                <!--<div class="form-group">
+                    <label class="col-sm-2 control-label"><span class="form-required">*</span>应用到期时间</label>
+                    <div class="col-md-6 col-sm-10">
+                        <input type="text" class="form-control js-date" autocomplete="off" name="app_endtime" value="{$info.app_endtime|default=''}" required>
+                        <span class="help-block text-danger">到期后则不允许登录小程序限制访问</span>
+                    </div>
+                </div>-->
+                <div class="form-group">
+                    <label class="col-sm-2 control-label"><span class="form-required">*</span>开启审核</label>
+                    <div class="col-md-6 col-sm-10">
+                        <select name="is_audit" class="form-control">
+                            <option value="0" <if condition="isset($info['is_audit']) && $info['is_audit'] eq 0">selected </if>>关闭</option>
+                            <option value="1" <if condition="isset($info['is_audit']) && $info['is_audit'] eq 1">selected </if>>开启</option>
+                        </select>
+                        <span class="help-block text-danger">用于小程序审核</span>
+                    </div>
+                </div>
+            </if>
+            <div class="form-group">
+                <label class="col-sm-2 control-label"><span class="form-required">*</span>客服电话</label>
+                <div class="col-md-6 col-sm-10">
+                    <input type="text" class="form-control" name="service_phone" value="{$info.service_phone|default=''}" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-2 control-label"><span class="form-required">*</span>订单评价</label>
+                <div class="col-md-6 col-sm-10">
+                    <select name="is_comment" class="form-control">
+                        <option value="0" <if condition="isset($info['is_comment']) && $info['is_comment'] eq 0">selected </if>>关闭</option>
+                        <option value="1" <if condition="isset($info['is_comment']) && $info['is_comment'] eq 1">selected </if>>开启</option>
+                    </select>
+                    <span class="field-desc">开启后订单收货后可评价</span>
+                </div>
+            </div>
+            <elseif condition="$type == 2"/>
+            <div class="form-group">
+                <label class="col-sm-2 control-label"><span class="form-required">*</span>售后原因</label>
+                <div class="col-md-6 col-sm-10">
+                    <textarea type="text" class="form-control" name="refund_desc" rows="3" required>{$info.refund_desc|default=''}</textarea>
+                    <span class="field-desc">多个使用斜杠分隔(/)</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-2 control-label"><span class="form-required">*</span>售后收货人</label>
+                <div class="col-md-6 col-sm-10">
+                    <input type="text" class="form-control" name="refund_username" value="{$info.refund_username|default=''}" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-2 control-label"><span class="form-required">*</span>售后电话</label>
+                <div class="col-md-6 col-sm-10">
+                    <input type="text" class="form-control" name="refund_phone" value="{$info.refund_phone|default=''}" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-2 control-label"><span class="form-required">*</span>售后地址</label>
+                <div class="col-md-6 col-sm-10">
+                    <input type="text" class="form-control" name="refund_address" value="{$info.refund_address|default=''}" required>
+                </div>
+            </div>
+            <elseif condition="$type == 3"/>
+            <div class="form-group">
+                <label class="col-sm-2 control-label"><span class="form-required">*</span>积分赠送</label>
+                <div class="col-md-6 col-sm-10">
+                    <input type="number" min="0" class="form-control" name="give_point_rate" value="{$info.give_point_rate|default=''}" required>
+                    <span class="field-desc">注：消费1元获得*积分</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-2 control-label"><span class="form-required">*</span>积分抵扣</label>
+                <div class="col-md-6 col-sm-10">
+                    <input  type="number" min="0" class="form-control" name="deduct_point_rate" value="{$info.deduct_point_rate|default=''}" required>
+                    <span class="field-desc">注：1积分抵扣*元</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-2 control-label"><span class="form-required">*</span>最高抵扣金额</label>
+                <div class="col-md-6 col-sm-10">
+                    <input  type="number" min="0" class="form-control" name="deduct_point_max" value="{$info.deduct_point_max|default=''}" required>
+                    <span class="field-desc">注：订单积分最高抵扣金额</span>
+                </div>
+            </div>
+            <elseif condition="$type == 4"/>
+            <div class="form-group">
+                <label class="col-sm-2 control-label"><span class="form-required">*</span>每日签到积分</label>
+                <div class="col-md-6 col-sm-10">
+                    <input type="number" min="0" class="form-control" name="sign_point" value="{$info.sign_point|default='5'}" required>
+                    <span class="field-desc">注：每天签到获得的积分</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-2 control-label">连续签到奖励</label>
+                <div class="col-md-6 col-sm-10">
+                    <div>
+                        第1档：连续 <input type="number" min="1" name="sign_bonus1_day" value="{$info.sign_bonus1_day|default='3'}" style="width: 60px;"> 天，奖励 <input type="number" min="0" name="sign_bonus1_point" value="{$info.sign_bonus1_point|default='10'}" style="width: 60px;"> 积分
+                    </div>
+                    <div class="margin-top-5">
+                        第2档：连续 <input type="number" min="1" name="sign_bonus2_day" value="{$info.sign_bonus2_day|default='7'}" style="width: 60px;"> 天，奖励 <input type="number" min="0" name="sign_bonus2_point" value="{$info.sign_bonus2_point|default='30'}" style="width: 60px;"> 积分
+                    </div>
+                    <div class="margin-top-5">
+                        第3档：连续 <input type="number" min="1" name="sign_bonus3_day" value="{$info.sign_bonus3_day|default='30'}" style="width: 60px;"> 天，奖励 <input type="number" min="0" name="sign_bonus3_point" value="{$info.sign_bonus3_point|default='100'}" style="width: 60px;"> 积分
+                    </div>
+                    <span class="field-desc">注：达到第3档天数后循环执行奖励（连续签到重新计数）</span>
+                </div>
+            </div>
+            <elseif condition="$type == 5"/>
+            <div class="form-group">
+                <label class="col-sm-2 control-label">累计签到赠送</label>
+                <div class="col-md-6 col-sm-10">
+                    <div class="margin-top-5">
+                        <select name="sign_gift_status" class="form-control">
+                            <option value="1" <if condition="($info.sign_gift_status ?? 1) == 1">selected</if>>开启</option>
+                            <option value="0" <if condition="($info.sign_gift_status ?? 1) == 0">selected</if>>关闭</option>
+                        </select>
+                    </div>
+                    <div class="margin-top-20" style="display: flex;align-items: center;">
+                        累计签到满 <input type="number" min="1" class="form-control" name="sign_gift_days" value="{$info.sign_gift_days|default=''}" style="width: 80px;"> 天，赠送：
+                        <select name="sign_gift_coupon" class="form-control" style="width: 200px">
+                            <option value="0">请选择优惠券</option>
+                            <foreach name="coupon_list" item="vo">
+                                <option value="{$vo.id}" <if condition="($info.sign_gift_coupon ?? 0) == $vo.id">selected</if>>{$vo.name}（{$vo.value_desc}）</option>
+                            </foreach>
+                        </select>
+                    </div>
+                    <span class="field-desc">注：每位用户累计签到首次达到该天数时自动赠送一张，不占用领取数量</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-2 control-label">累计消费赠送</label>
+                <div class="col-md-6 col-sm-10">
+                    <div class="margin-top-5">
+                        <select name="spend_gift_status" class="form-control">
+                            <option value="1" <if condition="($info.spend_gift_status ?? 1) == 1">selected</if>>开启</option>
+                            <option value="0" <if condition="($info.spend_gift_status ?? 1) == 0">selected</if>>关闭</option>
+                        </select>
+                    </div>
+                    <div class="margin-top-20" style="display: flex;align-items: center;">
+                        累计消费满 <input type="number" min="0.01" class="form-control" name="spend_gift_amount" value="{$info.spend_gift_amount|default=''}" style="width: 100px;"> 元，赠送：
+                        <select name="spend_gift_coupon" class="form-control" style="width: 200px">
+                            <option value="0">请选择优惠券</option>
+                            <foreach name="coupon_list" item="vo">
+                                <option value="{$vo.id}" <if condition="($info.spend_gift_coupon ?? 0) == $vo.id">selected</if>>{$vo.name}（{$vo.value_desc}）</option>
+                            </foreach>
+                        </select>
+                    </div>
+                    <span class="field-desc">注：每位用户累计消费（商城+服务+活动已支付订单）首次达到该金额时自动赠送一张</span>
+                </div>
+            </div>
+            <elseif condition="$type == 6"/>
+            <div class="form-group">
+                <label class="col-sm-2 control-label">新人优惠券</label>
+                <div class="col-md-6 col-sm-10">
+                    <select name="newcomer_status" class="form-control">
+                        <option value="1" <if condition="($info.newcomer_status ?? 1) == 1">selected</if>>开启</option>
+                        <option value="0" <if condition="($info.newcomer_status ?? 1) == 0">selected</if>>关闭</option>
+                    </select>
+                    <span class="field-desc">关闭后小程序新人优惠券接口返回空列表</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-2 control-label">新人期限</label>
+                <div class="col-md-6 col-sm-10">
+                    注册未满 <input type="number" min="0" class="form-control" name="newcomer_days" value="{$info.newcomer_days|default='0'}" style="width: 90px; display: inline-block;"> 天可领取
+                    <span class="field-desc">填 0 表示不限制注册时间（只要没领过就能领）</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-2 control-label"><span class="form-required">*</span>弹窗图片</label>
+                <div class="col-md-6 col-sm-10">
+                    <input type="hidden" name="coupon_img" id="thumb-b" value="{$info.coupon_img|default=''}">
+                    <a href="javascript:uploadOneImage('图片上传','#thumb-b');">
+                        <if condition="empty($info['coupon_img'])">
+                            <img src="__TMPL__/public/assets/images/default-thumbnail.png" id="thumb-b-preview" width="135" style="cursor: hand"/>
+                            <else/>
+                            <img src="{:cmf_get_image_preview_url($info['coupon_img'])}" id="thumb-b-preview" width="135" style="cursor: hand"/>
+                        </if>
+                    </a>
+                    <input type="button" class="btn btn-sm" onclick="$('#thumb-b-preview').attr('src','__TMPL__/public/assets/images/default-thumbnail.png');$('#thumb-b').val('');return false;" value="取消图片">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-2 control-label">选择优惠券</label>
+                <div class="col-md-6 col-sm-10">
+                    <div style="max-height: 360px; overflow-y: auto; border: 1px solid #e6e6e6; border-radius: 3px; padding: 10px;">
+                        <if condition="count($newcomer_coupon_list) == 0">
+                            <span style="color: #999;">暂无可选优惠券，请先在「优惠券管理」中添加状态为开启的领取型 / 新人优惠券</span>
+                            <else/>
+                            <foreach name="newcomer_coupon_list" item="vo">
+                                <label style="display: block; font-weight: normal; margin-bottom: 6px;">
+                                    <input type="checkbox" name="newcomer_coupons[]" value="{$vo.id}" <if condition="in_array($vo['id'], $newcomer_selected)">checked</if>>
+                                    {$vo.name}（{$vo.value_desc}），剩余 {$vo.count} 张，限领 {$vo.limit} 张
+                                </label>
+                            </foreach>
+                        </if>
+                    </div>
+                    <span class="field-desc">可配置多张；用户在「限领数量」内领完之后，该券不再出现在新人优惠券列表中</span>
+                </div>
+            </div>
+        </if>
+        <div class="form-group">
+            <div class="col-sm-offset-2 col-sm-10">
+                <button type="submit" class="btn btn-primary js-ajax-submit">{:lang('SAVE')}</button>
+            </div>
+        </div>
+    </form>
+</div>
+<script src="__STATIC__/js/admin.js"></script>
+</body>
+</html>

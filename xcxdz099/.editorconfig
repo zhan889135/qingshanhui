@@ -1,0 +1,51 @@
+# EditorConfig 统一跨编辑器格式
+# 参考：https://editorconfig.org
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# PHP、JS、CSS 用 4 空格
+[*.{php,js,css,scss,less}]
+indent_size = 4
+
+# YAML、JSON 用 2 空格
+[*.{yml,yaml,json}]
+indent_size = 2
+
+# Markdown 不用修剪行尾空格（对语法有用）
+[*.md]
+trim_trailing_whitespace = false
+
+# 保留 Makefile 的 tab 缩进
+[Makefile]
+indent_style = tab
+
+# XML 用 4 空格
+[*.xml]
+indent_size = 4
+
+# SQL 用 4 空格
+[*.sql]
+indent_size = 4
+
+# 忽略 vendor 和运行时目录
+[vendor/**]
+charset = unset
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+indent_style = unset
+
+[data/**]
+charset = unset
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+indent_style = unset

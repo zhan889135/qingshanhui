@@ -1,0 +1,39 @@
+<include file="public@header"/>
+</head>
+<body>
+<div class="wrap js-check-wrap">
+    <ul class="nav nav-tabs">
+        <li><a href="{:url('Category/index',array('parent_id'=>$parent_id))}">分类列表</a></li>
+        <li class="active"><a><empty name="id">添加<else/>编辑</empty></a></li>
+    </ul>
+	<form method="post" class="form-horizontal js-ajax-form margin-top-20 layui-form" action="{:url('Category/post')}">
+		<div class="form-group">
+			<label class="col-sm-2 control-label"><span class="form-required">*</span>名称:</label>
+			<div class="col-md-6 col-sm-10">
+				<input type="text" class="form-control" name="cate_name" value="{$info.cate_name|default=''}" required>
+			</div>
+		</div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>图片</label>
+            <div class="col-md-6 col-sm-10">
+                <input type="hidden" name="image" id="thumb" value="{$info.image|default=''}">
+                <a href="javascript:uploadOneImage('图片上传','#thumb');">
+                    <if condition="empty($info['image'])">
+                        <img src="__TMPL__/public/assets/images/default-thumbnail.png" id="thumb-preview" width="135" style="cursor: hand"/>
+                        <else/>
+                        <img src="{:cmf_get_image_preview_url($info['image'])}" id="thumb-preview" width="135" style="cursor: hand"/>
+                    </if>
+                </a>
+                <input type="button" class="btn btn-sm" onclick="$('#thumb-preview').attr('src','__TMPL__/public/assets/images/default-thumbnail.png');$('#thumb').val('');return false;" value="取消图片">
+            </div>
+        </div>
+		<div class="col-sm-offset-2 col-sm-10">
+			<input type="hidden" name="id" value="{$id}">
+			<input type="hidden" name="parent_id" value="{$parent_id}">
+			<button type="submit" class="btn btn-primary js-ajax-submit">保存</button>
+		</div>
+	</form>
+</div>
+<script src="__STATIC__/js/admin.js"></script>
+</body>
+</html>

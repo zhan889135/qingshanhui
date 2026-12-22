@@ -1,0 +1,40 @@
+<include file="public@header"/>
+</head>
+<body>
+<div class="wrap js-check-wrap">
+    <form method="post" class="layui-form form-horizontal js-ajax-form" onkeydown="if(event.keyCode==13){return false;}">
+        <div class="form-group">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>类型</label>
+            <div class="col-md-6 col-sm-10">
+                <input type="radio" name="type" value="1" title="加" checked>
+                <input type="radio" name="type" value="2" title="减">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>变更:</label>
+            <div class="col-md-6 col-sm-10">
+                <input type="number" class="form-control" id="num" value="">
+            </div>
+        </div>
+    </form>
+</div>
+<script src="__STATIC__/js/admin.js"></script>
+<script>
+    function confirm() {
+        const data = {
+            id: 0,
+            account_type: 0,
+            type: '',
+            num: '',
+        };
+        data.id = {$id};
+        data.account_type = {$account_type};
+        data.type = $('input[type=radio][name=type]:checked').val();
+        data.num = $('#num').val();
+        return {
+            data
+        };
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<include file="public@header"/>
+</head>
+<body>
+<div class="wrap js-check-wrap">
+    <form method="post" class="form-horizontal js-ajax-form" onkeydown="if(event.keyCode==13){return false;}">
+        <div class="form-group">
+            <label class="col-sm-2 control-label">发票抬头:</label>
+            <div class="col-md-6 col-sm-10">
+                <a onclick="copy('{$info.top_name}')">{$info.top_name|default=''}</a>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label">纳税人识别号:</label>
+            <div class="col-md-6 col-sm-10">
+                <a onclick="copy('{$info.id_card}')">{$info.id_card|default=''}</a>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label">开户银行:</label>
+            <div class="col-md-6 col-sm-10">
+                <a onclick="copy('{$info.bank}')">{$info.bank|default=''}</a>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label">银行账号:</label>
+            <div class="col-md-6 col-sm-10">
+                <a onclick="copy('{$info.bank_num}')">{$info.bank_num|default=''}</a>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label">企业地址:</label>
+            <div class="col-md-6 col-sm-10">
+                <a onclick="copy('{$info.address}')">{$info.address|default=''}</a>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label">企业电话:</label>
+            <div class="col-md-6 col-sm-10">
+                <a onclick="copy('{$info.phone}')">{$info.phone|default=''}</a>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label">手机号码:</label>
+            <div class="col-md-6 col-sm-10">
+                <a onclick="copy('{$info.info_phone}')">{$info.info_phone|default=''}</a>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label">邮箱:</label>
+            <div class="col-md-6 col-sm-10">
+                <a onclick="copy('{$info.info_email}')">{$info.info_email|default=''}</a>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>发票</label>
+            <div class="col-md-6 col-sm-10">
+                <div>
+                    <input class="form-control" id="invoice_url" type="text" name="" value="" style="width: 500px;display: inline-block;" title="文件名称">
+                    <a href="javascript:uploadOne('文件上传','#invoice_url','file');">上传文件</a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<script src="__STATIC__/js/admin.js"></script>
+<script>
+    function confirm() {
+        const data = {
+            id: 0,
+            invoice_url: '',
+        };
+        data.id = {$id};
+        data.invoice_url = $('#invoice_url').val();
+        return {
+            data
+        };
+    }
+
+    function copy(text) {
+        navigator.clipboard.writeText(text); // 异步复制到剪贴板
+    }
+</script>
+</body>
+</html>

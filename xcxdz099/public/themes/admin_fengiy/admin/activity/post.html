@@ -1,0 +1,344 @@
+<include file="public@header" />
+<script type="text/html" id="photos-item-tpl">
+	<li id="saved-image{id}">
+		<input id="photos-{id}" type="hidden" name="thumb[]" value="{filepath}">
+		<img id="photo-{id}-preview" src="{preview_url}" style="height:80px; width: 80px;">
+		<div>
+			<a href="javascript:uploadOneImage('图片上传','#photos-{id}');">替换</a>
+			<a href="javascript:(function(){$('#saved-image{id}').remove();})();">移除</a>
+		</div>
+	</li>
+</script>
+</head>
+<body>
+<div class="wrap js-check-wrap">
+	<empty name="id">
+		<ul class="nav nav-tabs">
+			<li><a href="{:url('Activity/index')}">活动列表</a></li>
+			<li class="active"><a>添加</a></li>
+		</ul>
+	</empty>
+	<form method="post" class="layui-form form-horizontal js-ajax-form margin-top-20">
+		<fieldset>
+			<div class="form-group">
+				<label class="col-sm-2 control-label"><span class="form-required">*</span>分类</label>
+				<div class="col-md-6 col-sm-10">
+					<select name="cate_id" lay-search>
+						<option value="0"></option>
+						<foreach name="cate_list" item="cate">
+							<option value="{$cate.id}" <if condition="($info.cate_id ?? 0) == $cate.id">selected</if>>{$cate.name}</option>
+						</foreach>
+					</select>
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="col-sm-2 control-label"><span class="form-required">*</span>活动名称:</label>
+				<div class="col-md-6 col-sm-10">
+					<input type="text" class="form-control" name="name" value="{$info.name|default=''}" required>
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="col-sm-2 control-label"><span class="form-required">*</span>价格</label>
+				<div class="col-md-3 col-sm-5">
+					<input type="number" class="form-control" name="price" value="{$info.price|default='0.00'}" required>
+				</div>
+				<label class="col-sm-1 control-label">原价</label>
+				<div class="col-md-2 col-sm-5">
+					<input type="number" class="form-control" name="original_price" value="{$info.original_price|default='0.00'}">
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="col-sm-2 control-label">分销员价格</label>
+				<div class="col-md-3 col-sm-5">
+					<input type="number" min="0" class="form-control" name="distribution_price" value="{$info.distribution_price|default='0.00'}">
+					<span class="field-desc">分销员下单按此价格，留空或填 0 表示不设分销价（按原价购买）</span>
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="col-sm-2 control-label"><span class="form-required">*</span>报名时间</label>
+				<div class="col-md-3 col-sm-5">
+					<input type="text" class="form-control" name="apply_start_time" id="apply_start_time" value="{$info.apply_start_time|default=''}" placeholder="开始时间" readonly>
+				</div>
+				<div class="col-md-3 col-sm-5">
+					<input type="text" class="form-control" name="apply_end_time" id="apply_end_time" value="{$info.apply_end_time|default=''}" placeholder="结束时间" readonly>
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="col-sm-2 control-label"><span class="form-required">*</span>活动时间</label>
+				<div class="col-md-3 col-sm-5">
+					<input type="text" class="form-control" name="start_time" id="start_time" value="{$info.start_time|default=''}" placeholder="开始时间" readonly>
+				</div>
+				<div class="col-md-3 col-sm-5">
+					<input type="text" class="form-control" name="end_time" id="end_time" value="{$info.end_time|default=''}" placeholder="结束时间" readonly>
+				</div>
+			</div>
+            <div class="form-group">
+                <label class="col-sm-2 control-label"><span class="form-required">*</span>手机号:</label>
+                <div class="col-md-6 col-sm-10">
+                    <input type="text" class="form-control" name="phone" value="{$info.phone|default=''}" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-2 control-label"><span class="form-required">*</span>地址</label>
+                <div class="col-md-6 col-sm-10">
+                    <div style="display: flex;">
+                        <input type="text" class="form-control" name="address" id="address" value="{$info.address|default=''}" placeholder="请输入地址后点击搜索" required>
+                        <a class="btn btn-primary" href="javascript:;" style="margin-left: 10px;" onclick="searchAddress()">搜索</a>
+                        <input type="hidden" id="longitude" name="lng" value="{$info.lng|default='0.000000'}">
+                        <input type="hidden" id="latitude"  name="lat"  value="{$info.lat|default='0.000000'}">
+                    </div>
+                    <div id="container"></div>
+                </div>
+            </div>
+			<div class="form-group">
+				<label class="col-sm-2 control-label">标签</label>
+				<div class="col-md-6 col-sm-10">
+					<empty name="label_list">
+						<span class="text-muted">暂无标签，请先在【标签管理】中添加</span>
+						<else/>
+						<foreach name="label_list" item="label">
+                            <input type="checkbox" name="tags[]" value="{$label.name}" title="{$label.name}" <if condition="!empty($info.tags) && in_array($label.name, $info.tags)">checked</if>>
+						</foreach>
+					</empty>
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="col-sm-2 control-label"><span class="form-required">*</span>封面</label>
+				<div class="col-md-6 col-sm-10">
+					<input type="hidden" name="image" id="thumb" value="{$info.image|default=''}">
+					<a href="javascript:uploadOneImage('图片上传','#thumb');">
+						<if condition="empty($info['image'])">
+							<img src="__TMPL__/public/assets/images/default-thumbnail.png" id="thumb-preview" width="135" style="cursor: hand"/>
+							<else/>
+							<img src="{:cmf_get_image_preview_url($info['image'])}" id="thumb-preview" width="135" style="cursor: hand"/>
+						</if>
+					</a>
+					<input type="button" class="btn btn-sm" onclick="$('#thumb-preview').attr('src','__TMPL__/public/assets/images/default-thumbnail.png');$('#thumb').val('');return false;" value="取消图片">
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="col-sm-2 control-label">相册</label>
+				<div class="col-md-6 col-sm-10">
+					<ul id="photos" class="pic-list list-unstyled form-inline">
+						<notempty name="info.thumb">
+							<foreach name="info.thumb" item="vo">
+								<li id="saved-image{$key}" style="cursor:pointer; margin-bottom: 5px; margin-right: 10px;">
+									<input id="photo-{$key}" type="hidden" name="thumb[]" value="{$vo}">
+									<img id="photo-{$key}-preview" src="{:cmf_get_image_preview_url($vo)}" style="height:80px;width: 80px;">
+									<div>
+										<a href="javascript:uploadOneImage('图片上传','#photo-{$key}');">替换</a>
+										<a href="javascript:(function(){$('#saved-image{$key}').remove();})();">移除</a>
+									</div>
+								</li>
+							</foreach>
+						</notempty>
+						<a href="javascript:uploadMultiImage('图片上传','#photos','photos-item-tpl');" class="btn btn-default btn-upload upload-box">
+							<i class="layui-icon layui-icon-upload u-font-md"></i>
+							<div>选择图片</div>
+						</a>
+					</ul>
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="col-sm-2 control-label"><span class="form-required">*</span>名额限制</label>
+				<div class="col-md-6 col-sm-10">
+					<input type="number" class="form-control" name="apply_limit" value="{$info.apply_limit|default='0'}" required>
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="col-sm-2 control-label">虚拟销量</label>
+				<div class="col-md-6 col-sm-10">
+					<input type="number" class="form-control" name="show_sell_count" value="{$info.show_sell_count|default='0'}">
+				</div>
+			</div>
+
+            <div class="form-group">
+                <label class="col-sm-2 control-label"><span class="form-required">*</span>用户权限</label>
+                <div class="col-md-6 col-sm-10">
+                    <input type="radio" name="is_user" value="1" title="开启" <if condition="($info.is_user ?? 1) == 1">checked</if>>
+                    <input type="radio" name="is_user" value="0" title="关闭" <if condition="($info.is_user ?? 1) == 0">checked</if>>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="col-sm-2 control-label"><span class="form-required">*</span>分销员权限</label>
+                <div class="col-md-6 col-sm-10">
+                    <input type="radio" name="is_distribution" value="1" title="开启" <if condition="($info.is_distribution ?? 1) == 1">checked</if>>
+                    <input type="radio" name="is_distribution" value="0" title="关闭" <if condition="($info.is_distribution ?? 1) == 0">checked</if>>
+                </div>
+            </div>
+			<div class="form-group">
+				<label class="col-sm-2 control-label">排序</label>
+				<div class="col-md-6 col-sm-10">
+					<input type="number" class="form-control" name="list_order" value="{$info.list_order|default='1000'}">
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="col-sm-2 control-label">上架</label>
+				<div class="col-md-6 col-sm-10">
+					<div class="layui-form">
+						<input type="checkbox" lay-skin="switch" lay-text="上架|下架" name="status" value="1" lay-filter="status" <if condition="empty($info) or $info.status == 1">checked</if>>
+					</div>
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="col-sm-2 control-label">热门</label>
+				<div class="col-md-6 col-sm-10">
+					<div class="layui-form">
+						<input type="checkbox" lay-skin="switch" lay-text="开启|关闭" name="is_hot" value="1" lay-filter="is_hot" <if condition="empty($info) or $info.is_hot == 1">checked</if>>
+					</div>
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="col-sm-2 control-label">详情</label>
+				<div class="col-md-8 col-sm-10">
+					<script type="text/plain" id="content" name="content">{$info.show_content|default=''}</script>
+				</div>
+			</div>
+			<div class="form-group">
+				<div class="col-sm-offset-2 col-sm-10">
+					<button type="submit" class="btn btn-primary" lay-submit lay-filter="submit">
+						<empty name="id">添加<else />保存</empty>
+					</button>
+				</div>
+			</div>
+		</fieldset>
+	</form>
+</div>
+<script src="__STATIC__/js/admin.js"></script>
+<script type="text/javascript" src="__STATIC__/js/ueditor/ueditor.config.js"></script>
+<script type="text/javascript" src="__STATIC__/js/ueditor/ueditor.all.min.js"></script>
+<script type="text/javascript" src="__STATIC__/js/ueditor/xiumi/xiumi-ue-dialog-v5.js"></script>
+<link rel="stylesheet" type="text/css" href="__STATIC__/js/ueditor/xiumi/xiumi-ue-v5.css" />
+<script src="https://map.qq.com/api/gljs?v=1.exp&key=6UIBZ-ICHC4-ETRUH-K25IF-IE3OS-FYBQS"></script>
+<script>
+	var id = "{$id}";
+
+	$(function () {
+		//详情编辑器
+		editorcontent = new baidu.editor.ui.Editor();
+		editorcontent.render('content');
+		try {
+			editorcontent.sync();
+		} catch (err) {
+		}
+	});
+
+    // 默认中心点（北京）
+    var already_lat  = parseFloat($("#latitude").val())  || 39.916706;
+    var already_lng  = parseFloat($("#longitude").val()) || 116.403119;
+    var center       = new TMap.LatLng(already_lat, already_lng);
+
+    var map = new TMap.Map(document.getElementById('container'), {
+        center: center,
+        zoom: 17,
+        viewMode: '3D'
+    });
+    var markerLayer = new TMap.MultiMarker({id: 'marker-layer', map: map});
+
+    // 已有经纬度则放一个标记
+    if (parseFloat($("#latitude").val()) > 0 && parseFloat($("#longitude").val()) > 0) {
+        addMarker(center, "current");
+    }
+
+    // 点击地图：拿经纬度 + 逆解析地址
+    map.on("click", function (evt) {
+        var lat = evt.latLng.getLat().toFixed(6);
+        var lng = evt.latLng.getLng().toFixed(6);
+        $("#latitude").val(lat);
+        $("#longitude").val(lng);
+        removeMarker("search_res");
+        removeMarker("current");
+        addMarker(new TMap.LatLng(lat, lng), "search_res");
+        $.get("{:url('AppInfo/reverse_address')}", {lnglat: lat + "," + lng}, function (res) {
+            try { res = JSON.parse(res); } catch (e) {}
+            if (res && res.status === 0 && res.result && res.result.formatted_addresses) {
+                $("#address").val(res.result.formatted_addresses.recommend);
+            }
+        });
+    });
+
+    function addMarker(latLng, id) {
+        markerLayer.add({id: id, position: latLng});
+        map.setCenter(latLng);
+    }
+    function removeMarker(id) {
+        markerLayer.remove(id);
+    }
+
+    // 输入地址 → 拿经纬度 + 放标记
+    function searchAddress() {
+        var address = $.trim($("#address").val());
+        if (!address) {
+            layer.msg('请先输入地址', {icon: 7});
+            return;
+        }
+        $.get("{:url('AppInfo/search_address')}", {address: address}, function (res) {
+            try { res = JSON.parse(res); } catch (e) {}
+            if (res && res.status === 0 && res.result && res.result.location) {
+                var loc = res.result.location;
+                $("#longitude").val(loc.lng);
+                $("#latitude").val(loc.lat);
+                removeMarker("search_res");
+                removeMarker("current");
+                addMarker(new TMap.LatLng(loc.lat, loc.lng), "search_res");
+            } else {
+                layer.msg(res && res.message ? res.message : '未找到该地址', {icon: 7});
+            }
+        });
+    }
+
+	layui.use(function () {
+		var layer = layui.layer, form = layui.form, laydate = layui.laydate;
+
+		laydate.render({
+			elem: '#start_time',
+			type: 'datetime',
+			format: 'yyyy-MM-dd HH:mm'
+		});
+		laydate.render({
+			elem: '#end_time',
+			type: 'datetime',
+			format: 'yyyy-MM-dd HH:mm'
+		});
+		laydate.render({
+			elem: '#apply_start_time',
+			type: 'datetime',
+			format: 'yyyy-MM-dd HH:mm'
+		});
+		laydate.render({
+			elem: '#apply_end_time',
+			type: 'datetime',
+			format: 'yyyy-MM-dd HH:mm'
+		});
+
+		form.on('submit(submit)', function (data) {
+			var post_data = data.field;
+			post_data.id = id;
+			$.ajax({
+				url: '/admin/Activity/post',
+				type: "POST",
+				data: post_data,
+				success: function (res) {
+					if (res.code === 1) {
+						layer.msg(res.msg, {icon: 1});
+						if (!id) {
+							setTimeout(function () {
+								parent.location.reload();
+							}, 1000)
+						} else {
+							setTimeout(function () {
+								location.reload();
+							}, 1000)
+						}
+					} else {
+						layer.msg(res.msg, {icon: 7});
+					}
+				}
+			});
+			return false;
+		});
+	});
+</script>
+</body>
+</html>

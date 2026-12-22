@@ -1,0 +1,342 @@
+<include file="public@header" />
+<link href="__TMPL__/public/assets/css/style.css" rel="stylesheet">
+</head>
+
+<body>
+	<div class="wrap js-check-wrap">
+		<div class="city-result">
+			<b>当前选择</b>
+		</div>
+		<div class="city-error">最多只能选择 200 项</div>
+
+		<div class="city-tabs">
+			<ul><!-- TAB标题 --></ul>
+		</div>
+		<div class="city-container">
+			<div class="layui-padding-5 text-center" id="loading">
+				<i class="layui-icon layui-icon-loading layui-anim layui-anim-rotate layui-anim-loop" style="font-size: 50px;"></i>
+			</div>
+			<p class="title">全部省份</p>
+			<div class="list"></div>
+		</div>
+		<div>
+			<button class="btn btn-primary" onclick="handleSumit()">确定</button>
+			<a class="btn btn-default" onclick="handleClose()">取消</a>
+		</div>
+	</div>
+	<input type="hidden" id="noCityVal"><!--其它已选择城市code-->
+	
+	<script src="__STATIC__/js/admin.js"></script>
+	<script type="text/javascript">
+		//全局变量
+		var thisId = "{$id}",
+			type = '', //can添加指定城市 not不可配送区域
+			resultNum = 200, //最多选择城市数量
+			selectVal =[], //已选择城市code
+			noCityVal = []; //其它行已选择城市code
+		console.log(thisId);
+		
+		//初始化数据
+		function appendCity(thisType, thisCode, thisCity, tabData) {
+			type = thisType;
+			// 回显已选择
+			if (thisCode) {
+				selectVal = thisCode.split(',').filter(item => item); //已选择城市code
+  				const nameArry = thisCity.split(',').filter(item => item); //已选择城市name
+				// 当前选择
+				for (var i in selectVal) {
+					$('.city-result').append('<span data-code="' + selectVal[i] + '" data-name="' + nameArry[i] + '" onclick="removeCity(this)">' + nameArry[i] + '<i>×</i></span>');
+				}
+			}
+			
+			// 此模板已选择的所有城市
+			const codeArry = tabData.flatMap(item => item.code.split(','));			
+			//过滤其它行所选城市
+			noCityVal = codeArry.filter(e => { return selectVal.indexOf(e) < 0 });
+			
+			//添加TAB标题
+			$('.city-tabs ul').html(`<li class="active" onclick="removeArea(this)"><a><span>全部</span><em class="layui-icon">&#xe61a;</em></a></li>`);
+			//渲染城市数据———省
+			showCityList(0);
+		}
+		
+		//渲染城市 type=all当前省被选中
+		function showCityList(pcode, type=''){
+			$('#loading').removeClass('layui-hide'); //加载中
+			//获取城市数据
+			var areaData = getArea(pcode);
+			
+			var html = '';
+				html = '<ul>';
+			if(pcode){
+				//渲染城市数据———市
+				areaData.forEach(item => {
+					const { isDisabled, isActive } = getCityStatus(item.value);
+					if (isDisabled || type === 'all') {
+						html += `<li><a data-code='${item.value}' data-name='${item.label}' class="d-item disabled">${item.label}</a></li>`;
+					} else if (isActive) {
+						html += `<li><a data-code='${item.value}' data-name='${item.label}' class="d-item d-item-active" onclick="selectCity('choice', this)">${item.label}</a></li>`;
+					} else {
+						html += `<li><a data-code='${item.value}' data-name='${item.label}' class="d-item" onclick="selectCity('choice', this)">${item.label}</a></li>`;
+					}
+				})
+			}else{
+				//统计已选择城市中各省级前缀的出现次数
+				const prefixCount = countPrefix(selectVal);
+				//渲染城市数据———省
+			    areaData.forEach(item => {
+					const { isDisabled, isActive } = getCityStatus(item.value);
+					if (isDisabled) {
+						html += `<li><a data-code='${item.value}' data-name='${item.label}' class="d-item disabled">${item.label}</a></li>`;
+					} else if (isActive) {
+						html += `<li><a data-code='${item.value}' data-name='${item.label}' class="d-item d-item-active" onclick="selectCity('sub', this)">${item.label}</a></li>`;
+					} else {
+						// 统计已选择城市中各省级前缀的出现次数
+						const itemPrefix = String(item.value).substring(0, 2);
+						const num = prefixCount[itemPrefix] || 0;
+						if(num) {
+							html += `<li><a data-code='${item.value}' data-name='${item.label}' class="d-item" onclick="selectCity('sub', this)">${item.label}<label>${num}</label></a></li>`;
+						} else {
+							html += `<li><a data-code='${item.value}' data-name='${item.label}' class="d-item" onclick="selectCity('sub', this)">${item.label}</a></li>`;
+						}
+					}
+				})
+			}
+			html += '</ul>';
+			$('.city-container .list').html(html);
+		}
+		/**
+		 * 判断城市状态
+		 * @param {string} code 城市编码
+		 * @returns {Object} { isDisabled: 是否被其他行选择, isActive: 是否已选中 }
+		 */
+		function getCityStatus(code) {
+			const codeStr = String(code);
+			return {
+				isDisabled: noCityVal.includes(codeStr),
+				isActive: selectVal.includes(codeStr)
+			};
+		}
+		// 统计已选择城市中各省级前缀的出现次数
+		function countPrefix(arr) {
+			const prefixCount = {};
+			arr.forEach(code => {
+				// 提取前2位作为省级前缀（如130200 → '13'）
+				const prefix = code.substring(0, 2);
+				// 统计次数：有则+1，无则初始化为1
+				prefixCount[prefix] = (prefixCount[prefix] || 0) + 1;
+			});
+			return prefixCount;
+		}
+		
+		//选择城市
+		function selectCity(type, obj) {
+			const code = $(obj).data("code");
+			const name = $(obj).data("name");
+
+			// 判断当前城市是否已选中（获取索引）
+			const targetIndex = selectVal.indexOf(code.toString());
+
+			//显示下一级城市
+			if (type == "sub") {
+				//添加标题
+				$('.city-tabs ul').find('li').removeClass('active');
+				$('.city-tabs ul').append(`<li class="active"><a><span>${name}</span><em class="layui-icon">&#xe61a;</em></a></li>`);
+
+				//显示当前省名称
+				if (targetIndex == -1) {
+					$('.city-container .title').html(`<a data-code='${code}' data-name='${name}' onclick="selectAllArea(this)">${name}</a>`);
+					//渲染城市数据———市
+					showCityList(code);
+				} else {
+					$('.city-container .title').html(`<a class="d-item-active" data-code='${code}' data-name='${name}' onclick="selectAllArea(this)">${name}</a>`);
+					//渲染城市数据———市
+					showCityList(code, 'all');
+				}
+			}
+
+			//选择当前城市
+			if (type == "choice") {
+				// 不存在：添加到数组末尾
+				if (targetIndex == -1) {
+					//选择城市前校验数量
+					if (selectVal.length >= resultNum) return $('.city-error').show();
+					
+					selectVal.push(code.toString()); 
+					$('.city-result').append(`<span data-code='${code}' data-name='${name}' onclick="removeCity(this)">${name}<i>×</i></span>`);
+					$(obj).addClass('d-item-active');
+
+					// 处理当前省城市被全选的逻辑
+					handleAllCity('city');
+				} else { // 存在：从数组中移除
+					selectVal.splice(targetIndex, 1);
+					$(obj).removeClass('d-item-active');
+					$('.city-result').find(`span[data-code='${code}']`).remove();
+
+					//选择城市前校验数量
+					if (selectVal.length < resultNum) $('.city-error').hide();
+				}
+			}
+		}
+
+		//移除当前城市
+		function removeCity(obj) {
+			const code = $(obj).data("code");
+			// 判断当前城市在已选中数组中的索引，并移除
+			const targetIndex = selectVal.indexOf(code.toString());
+			selectVal.splice(targetIndex, 1);
+
+			//移除当前城市及选中状态
+			$(obj).remove();
+			$('.city-container .list ul li').find(`a[data-code='${code}']`).removeClass('d-item-active');
+
+			//选择城市前校验数量
+			if (selectVal.length < resultNum) $('.city-error').hide();
+
+			//判断当前移除的是否是省
+			nowCode = code.toString().substring(0, 2);
+			//如果移除的是省，则移除当前省所有城市			
+			if(code.toString() == nowCode+'0000') {
+				$('.city-container .title').find('a').removeClass('d-item-active');
+				$('.city-container .list ul li').find('a').removeClass('disabled').on("click", function(e) {
+					e.preventDefault();
+					selectCity('choice', this);
+				});
+			}
+		}
+
+		//选择当前省全部城市
+		function selectAllArea(obj, type) {
+			const code = $(obj).data("code");
+			const name = $(obj).data("name");
+
+			// 判断当前省是否已选中（获取索引）
+			const targetIndex = selectVal.indexOf(code.toString());
+			// 不存在：添加到数组末尾
+			if (targetIndex == -1) {
+				//判断当前城市是否已被其它行选择
+				const array = $('.city-container .list ul li');
+				var isChoice = false;
+				for (var i = 0; i < array.length; i++) {
+					const thisCode = $(array[i]).find('a').data('code');
+					const targetVal = noCityVal.indexOf(thisCode.toString());
+					if (targetVal != -1) {
+						isChoice = true;
+						break;
+					}
+				}
+				if(isChoice) return layer.alert('当前省某个城市中已被其它行选择，无法选择全部城市', {icon: 2, title: '提示信息'});
+
+				//添加当前省到已选中数组
+				selectVal.push(code.toString()); 
+					
+				//处理当前省城市被全选的逻辑
+				if(type != 'city') handleAllCity('province');
+				
+				$(obj).addClass('d-item-active');
+				$('.city-result').append(`<span data-code='${code}' data-name='${name}' onclick="removeCity(this)">${name}<i>×</i></span>`);
+				$('.city-container .list ul li').find('a').removeClass('d-item-active').addClass('disabled').prop("onclick", null).off("click");
+			} else { // 存在：从数组中移除
+				selectVal.splice(targetIndex, 1);
+				$(obj).removeClass('d-item-active');
+				$('.city-result').find(`span[data-code='${code}']`).remove();
+				$('.city-container .list ul li').find('a').removeClass('disabled').on("click", function(e) {
+					e.preventDefault();
+					selectCity('choice', this);
+				});
+			}
+		}
+
+		//处理当前省城市被全选的逻辑
+		function handleAllCity(type) {
+			if (type == 'province') return handleRemoveCity(); // 移除当前省包含的城市
+			 
+			if (type == 'city') {
+				const listArray = $('.city-container .list ul li');
+			    const codeObj = $('.city-container .title');
+				const pcode = codeObj.find('a').data('code').toString().substring(0, 2);
+				// 查找selectVal中当前选择城市的数量
+				const count = selectVal.filter(item => String(item).substring(0, 2) === pcode).length;
+				if (count == listArray.length) {
+					// 执行选择当前省
+					selectAllArea(codeObj.find('a')[0], 'city');
+					// 移除当前省包含的城市
+					handleRemoveCity();
+				}
+			}
+		}
+		
+		// 当选择省时，移除当前省包含的城市，更新selectVal
+		function handleRemoveCity() {
+			const listArray = $('.city-container .list ul li');
+		    // 获取当前省已选择城市
+			var listCode = [];
+			listArray.each(function(item) {
+				const thisCode = $(this).find('a').data('code');
+				listCode.push(thisCode.toString());
+				$('.city-result').find(`span[data-code='${thisCode}']`).remove();
+			})
+			// 移除当前省已选择城市
+			const listCodeSet = new Set(listCode);
+			selectVal = selectVal.filter(item => !listCodeSet.has(item)); 
+		}
+
+		//切换省份
+		function removeArea(obj) {
+			$(obj).addClass('active').siblings().removeClass('active');
+			$(obj).nextAll('li').remove();
+			$('.city-container .title').text('全部省份');
+			//渲染城市数据———省
+			showCityList(0);
+		}
+		
+		//获取城市信息
+		function getArea(code){
+			var areaData = [];
+			$.ajax({
+				url:'/admin/app_info/get_area',
+				data: {code},
+				method: 'post',
+				async: false,
+				dataType: 'json',
+				success: function(res){
+					areaData = res.data;
+					$('#loading').addClass('layui-hide');
+				}
+			});
+			return areaData;
+		}
+
+		//提交数据
+		function handleSumit() {
+			var code = '';
+			var name = '';
+			if ($('.city-result span').length > 0) {
+				$('.city-result span').each(function () {
+					code += $(this).data("code") + ',';
+					name += $(this).data("name") + ',';
+				});
+			}
+			if (code) code = code.substring(0, code.lastIndexOf(','));
+			if (name) name = name.substring(0, name.lastIndexOf(','));
+
+			console.log(thisId, code, name);
+			if(type == 'can') {
+				parent.$('.city_' + thisId).html(name);
+				parent.$('.code_' + thisId).val(code);
+			} else {
+			    parent.$('.no_city_' + thisId).html(name);
+				parent.$('.no_code_' + thisId).val(code);
+			}
+			
+			handleClose(); //关闭弹窗
+		}
+
+		//关闭弹窗
+		function handleClose() {
+			var index = parent.layer.getFrameIndex(window.name); // 获取当前 iframe 层的索引
+			parent.layer.close(index); // 关闭当前 iframe 弹层
+		}
+	</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<include file="public@header"/>
+</head>
+<body>
+<div class="wrap">
+    <ul class="nav nav-tabs">
+        <li><a href="{:url('ExchangeCoupon/index')}">兑换券</a></li>
+        <li class="active"><a>发放兑换券</a></li>
+        <li><a href="{:url('ExchangeCoupon/userList')}">发放记录</a></li>
+    </ul>
+    <form class="form-horizontal margin-top-20" method="get" action="{:url('ExchangeCoupon/send')}">
+        <input type="hidden" name="coupon_id" value="{$coupon_id|default=0}">
+        <div class="form-group">
+            <label class="col-sm-2 control-label">用户搜索</label>
+            <div class="col-md-6 col-sm-10">
+                <div style="display: flex;">
+                    <input class="form-control" type="text" name="keyword" value="{$keyword|default=''}" placeholder="ID/昵称/手机号">
+                    <input type="submit" class="btn btn-primary" value="搜索"/>
+                </div>
+            </div>
+        </div>
+    </form>
+    <form method="post" class="form-horizontal js-ajax-form margin-top-20" action="{:url('ExchangeCoupon/send')}">
+        <div class="form-group">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>选择兑换券</label>
+            <div class="col-md-6 col-sm-10">
+                <select class="form-control" name="coupon_id">
+                    <option value="0">请选择兑换券</option>
+                    <foreach name="coupon" item="vo">
+                        <option value="{$vo.id}" <if condition="($coupon_id ?? 0) == $vo.id">selected</if>>[{$vo.type_desc}] {$vo.name}（兑换：{$vo.target_name}）</option>
+                    </foreach>
+                </select>
+                <span class="field-desc">仅显示启用中的兑换券</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>发放对象</label>
+            <div class="col-md-6 col-sm-10">
+                <label class="radio-inline"><input type="radio" name="send_type" value="ids" class="js-send-type" checked> 指定用户</label>
+                <label class="radio-inline"><input type="radio" name="send_type" value="all" class="js-send-type"> 全部用户</label>
+            </div>
+        </div>
+        <div class="form-group js-user-box">
+            <label class="col-sm-2 control-label">选择用户</label>
+            <div class="col-md-8 col-sm-10">
+                <div style="max-height: 320px; overflow-y: auto; border: 1px solid #e6e6e6; border-radius: 3px; padding: 10px;">
+                    <if condition="empty($member)">
+                        <span style="color: #999;">没有匹配的会员</span>
+                        <else/>
+                        <foreach name="member" item="vo">
+                            <label class="checkbox-inline" style="margin-bottom: 6px;">
+                                <input value="{$vo.id}" type="checkbox" name="user_ids[]">{$vo.nickname}({$vo.phone})
+                            </label>
+                        </foreach>
+                    </if>
+                </div>
+                <span class="field-desc">最多显示 500 个会员，可用上方搜索缩小范围</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>每人张数</label>
+            <div class="col-md-6 col-sm-10">
+                每人发放 <input type="number" min="1" max="99" class="form-control" name="qty" value="1" style="width: 90px; display: inline-block;"> 张
+                <span class="field-desc">对每个选中用户各发放该数量，可一次发放多张</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="col-sm-offset-2 col-sm-10">
+                <button type="submit" class="btn btn-primary js-ajax-submit">确认发放</button>
+            </div>
+        </div>
+    </form>
+</div>
+<script src="__STATIC__/js/admin.js"></script>
+<script>
+    $(function () {
+        function toggleUserBox() {
+            var all = $('.js-send-type:checked').val() === 'all';
+            $('.js-user-box').toggle(!all);
+        }
+
+        toggleUserBox();
+        $('.js-send-type').on('change', toggleUserBox);
+    });
+</script>
+</body>
+</html>

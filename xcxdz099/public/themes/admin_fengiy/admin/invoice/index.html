@@ -1,0 +1,96 @@
+<include file="public@header"/>
+</head>
+<body>
+<div class="wrap js-check-wrap">
+    <form class="well form-inline margin-top-20" method="get" action="{:url('Invoice/index')}">
+        关键词搜索：
+        <input class="form-control" type="text" name="keyword" style="width: 200px;" value="{:input('request.keyword')}" placeholder="关键词搜索">
+        类型:
+        <select class="form-control" name="type" style="width: 120px;">
+            <option value="0" class="form-control">全部</option>
+            <option value="1" <if condition="input('request.type') == 1">selected</if>>个人</option>
+            <option value="2" <if condition="input('request.type') == 2">selected</if>>公司</option>
+        </select>
+        状态:
+        <select class="form-control" name="status" style="width: 120px;">
+            <option value="0" class="form-control">全部</option>
+            <option value="1" <if condition="input('request.status') == 1">selected</if>>开票中</option>
+            <option value="2" <if condition="input('request.status') == 2">selected</if>>已开票</option>
+        </select>
+        <input type="submit" class="btn btn-primary" value="搜索"/>
+        <a class="btn btn-danger" href="{:url('Invoice/index')}">清空</a>
+    </form>
+    <table class="table table-hover table-bordered table-list">
+        <thead>
+        <tr>
+            <th width="50">ID</th>
+            <th>订单号</th>
+            <th>金额</th>
+            <th>类型</th>
+            <th>发票抬头</th>
+            <th>纳税人识别号</th>
+            <th>电话</th>
+            <th>状态</th>
+            <th width="140">提交时间</th>
+            <th width="100">{:lang('ACTIONS')}</th>
+        </tr>
+        </thead>
+        <tbody>
+        <foreach name="list" item="vo">
+            <tr>
+                </td>
+                <td>{$vo.id}</td>
+                <td>{$vo.order_num}</td>
+                <td>{$vo.amount}</td>
+                <td>{$vo.top_type==1?'个人':'公司'}</td>
+                <td>{$vo.top_name}</td>
+                <td>{$vo.id_card}</td>
+                <td>{$vo.info_phone}</td>
+                <td>{$vo.status==1?'开票中':'已开票'}</td>
+                <td>{$vo.create_time|date="Y-m-d H:i"}</td>
+                <td>
+                    <a class="btn btn-xs btn-success" onclick="update({$vo.id})">发票</a>
+                </td>
+            </tr>
+        </foreach>
+        </tbody>
+    </table>
+    <div class="pagination">{$page}</div>
+</div>
+<script src="__STATIC__/js/admin.js"></script>
+<script>
+    function update(id) {
+        openIframeLayer(`{:url('Invoice/update')}?id=${id}`, '发票', {
+            area: ['800px', '600px'],
+            btn: ['确定', '取消'],
+            yes: function (index, layero) {
+
+                var iframeWin = window[layero.find('iframe')[0]['name']];
+                var str = iframeWin.confirm();
+                var data = str['data'];
+
+                if (!str.data.invoice_url) {
+                    layer.msg('请上传发票');
+                    return;
+                }
+                $.ajax({
+                    type: "POST",
+                    url: "update",
+                    data: data,
+                    success: function (res) {
+                        if(res.code == 1){
+                            layer.msg(res.msg, {icon:1});
+                            setTimeout(function(){
+                                location.reload();
+                            },1000);
+                        }else{
+                            layer.msg(res.msg, {icon: 7});
+                        }
+                    },
+                })
+            }
+        });
+    }
+</script>
+</body>
+</html>

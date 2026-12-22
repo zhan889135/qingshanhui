@@ -1,0 +1,237 @@
+<include file="public@header" />
+</head>
+<body>
+<div class="wrap">
+    <empty name="id">
+        <ul class="nav nav-tabs">
+            <li><a href="{:url('Coupon/index')}">优惠券</a></li>
+            <li class="active"><a>添加</a></li>
+        </ul>
+    </empty>
+    <form method="post" class="layui-form form-horizontal js-ajax-form margin-top-20" action="{:url('Coupon/post')}">
+        <div class="form-group">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>适用类型</label>
+            <div class="col-md-6 col-sm-10">
+                <input lay-filter="typeRadio" type="radio" name="type" value="1" title="通用" <if condition="($info.type ?? 1) == 1">checked</if>>
+                <input lay-filter="typeRadio" type="radio" name="type" value="2" title="商城类" <if condition="($info.type ?? 1) == 2">checked</if>>
+                <!--<input lay-filter="typeRadio" type="radio" name="type" value="3" title="类目" <if condition="($info.type ?? 1) == 3">checked</if>>-->
+                <input lay-filter="typeRadio" type="radio" name="type" value="4" title="服务类" <if condition="($info.type ?? 1) == 4">checked</if>>
+                <input lay-filter="typeRadio" type="radio" name="type" value="5" title="活动类" <if condition="($info.type ?? 1) == 5">checked</if>>
+            </div>
+        </div>
+        <!--<div class="form-group show-goods">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>选择商品</label>
+            <div class="col-md-6 col-sm-10">
+                <select name="goods_id" class="form-control" lay-search>
+                    <foreach name="goods_list" item="vo">
+                        <option value="{$vo.id}" <if condition="($info.goods_id ?? 0) == $vo.id">selected</if>>{$vo.goods_name}</option>
+                    </foreach>
+                </select>
+            </div>
+        </div>
+        <div class="form-group show-category">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>选择类目</label>
+            <div class="col-md-6 col-sm-10">
+                <select name="cate_id" class="form-control" lay-search>
+                    <foreach name="cate_list" item="vo">
+                        <option value="{$vo.id}" <if condition="($info.cate_id ?? 0) == $vo.id">selected</if>>{$vo.cate_name}</option>
+                    </foreach>
+                </select>
+            </div>
+        </div>-->
+        <div class="form-group">
+            <label class="col-sm-2 control-label">优惠券分类</label>
+            <div class="col-md-6 col-sm-10">
+                <select name="coupon_cate_id" class="form-control" lay-search>
+                    <option value="0" <if condition="($info.coupon_cate_id ?? 0) == 0">selected</if>>不分类</option>
+                    <foreach name="coupon_cate_list" item="cate" key="k">
+                        <option value="{$cate.id}" <if condition="($info.coupon_cate_id ?? 0) == $cate.id">selected</if>>{$cate.name}</option>
+                    </foreach>
+                </select>
+                <span class="help-block" style="color:#999;">分类在「分类管理 → 优惠券分类」中维护。</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label  class="col-sm-2 control-label"><span class="form-required">*</span>名称</label>
+            <div class="col-md-6 col-sm-10">
+                <input type="text" class="form-control"  name="name" value="{$info.name|default=''}" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label  class="col-sm-2 control-label"><span class="form-required">*</span>数量</label>
+            <div class="col-md-6 col-sm-10">
+                <input type="text" class="form-control" name="count" value="{$info.count|default=''}" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label  class="col-sm-2 control-label"><span class="form-required">*</span>限领数量</label>
+            <div class="col-md-6 col-sm-10">
+                <input type="number" class="form-control" name="limit" placeholder="" value="{$info.limit|default=''}" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label">获取类型</label>
+            <div class="col-md-6 col-sm-10">
+                <input lay-filter="getTypeRadio" type="radio" name="get_type" value="1" title="领取" <if condition="($info.get_type ?? 1) == 1">checked</if>>
+                <input lay-filter="getTypeRadio" type="radio" name="get_type" value="2" title="积分兑换" <if condition="($info.get_type ?? 1) == 2">checked</if>>
+                <input lay-filter="getTypeRadio" type="radio" name="get_type" value="3" title="新人优惠券" <if condition="($info.get_type ?? 1) == 3">checked</if>>
+            </div>
+        </div>
+        <div class="form-group show-point">
+            <label class="col-sm-2 control-label">兑换积分</label>
+            <div class="col-md-6 col-sm-10">
+                <input type="number" class="form-control" name="point" value="{$info.point|default='0'}" placeholder="兑换该优惠券所需积分">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>优惠类型</label>
+            <div class="col-md-6 col-sm-10">
+                <input lay-filter="couponTypeRadio" type="radio" name="coupon_type" value="1" title="金额券" <if condition="($info.coupon_type ?? 1) == 1">checked</if>>
+                <input lay-filter="couponTypeRadio" type="radio" name="coupon_type" value="2" title="折扣券" <if condition="($info.coupon_type ?? 1) == 2">checked</if>>
+                <span class="help-block" style="color:#999;">金额券：满 X 元减 Y 元；折扣券：满 X 元享 Y 折（如 7 表示 7 折）。</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label">使用门槛</label>
+            <div class="col-md-6 col-sm-10">
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-form-mid">满</div>
+                        <div class="layui-input-inline" style="width: 100px;">
+                            <input type="text" name="full_amount" autocomplete="off" class="layui-input" value="{$info.full_amount|default=''}" required>
+                        </div>
+                        <div class="layui-form-mid">元可用</div>
+                    </div>
+                </div>
+                <span class="help-block" style="color:#999;">填 0 表示无门槛。</span>
+            </div>
+        </div>
+        <div class="form-group js-amount-block">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>优惠金额</label>
+            <div class="col-md-6 col-sm-10">
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-form-mid">普通用户减</div>
+                        <div class="layui-input-inline" style="width: 100px;">
+                            <input type="text" name="amount" autocomplete="off" class="layui-input" value="{$info.amount|default='0'}" placeholder="元">
+                        </div>
+                        <div class="layui-form-mid">元</div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-form-mid">分销员减</div>
+                        <div class="layui-input-inline" style="width: 100px;">
+                            <input type="text" name="distribution_amount" autocomplete="off" class="layui-input" value="{$info.distribution_amount|default='0'}" placeholder="元">
+                        </div>
+                        <div class="layui-form-mid">元 <span style="color:#999;">留空或填 0 表示与普通用户相同</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="form-group js-discount-block">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>折扣</label>
+            <div class="col-md-6 col-sm-10">
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-form-mid">普通用户享</div>
+                        <div class="layui-input-inline" style="width: 100px;">
+                            <input type="text" name="discount" autocomplete="off" class="layui-input" value="{$info.discount|default='0'}" placeholder="如 7">
+                        </div>
+                        <div class="layui-form-mid">折</div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-inline">
+                        <div class="layui-form-mid">分销员享</div>
+                        <div class="layui-input-inline" style="width: 100px;">
+                            <input type="text" name="distribution_discount" autocomplete="off" class="layui-input" value="{$info.distribution_discount|default='0'}" placeholder="如 6.5">
+                        </div>
+                        <div class="layui-form-mid">折 <span style="color:#999;">留空或填 0 表示与普通用户相同</span></div>
+                    </div>
+                </div>
+                <span class="help-block" style="color:#999;">折扣范围 0~10，支持一位小数（如 7、7.5、8.8）。</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label  class="col-sm-2 control-label"><span class="form-required">*</span>开始时间</label>
+            <div class="col-md-6 col-sm-10">
+                <input type="date" class="form-control" name="start_time" placeholder="" value="{$info.start_time|default=''}" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label  class="col-sm-2 control-label"><span class="form-required">*</span>结束时间</label>
+            <div class="col-md-6 col-sm-10">
+                <input type="date" class="form-control" name="end_time" placeholder="" value="{$info.end_time|default=''}" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="col-sm-offset-2 col-sm-10">
+                <input type="hidden" value="{$id}" name="id">
+                <button type="submit" class="btn btn-primary js-ajax-submit"><empty name="id">添加<else/>保存</empty></button>
+            </div>
+        </div>
+    </form>
+</div>
+<script src="__STATIC__/js/admin.js"></script>
+<script type="text/javascript">
+    var type = $("input[name='type']:checked").val();
+    var get_type = $("input[name='get_type']:checked").val();
+
+    $(".show-goods").hide();
+    $(".show-category").hide();
+    if (type == 2) {
+        $(".show-goods").show();
+    } else if (type == 3) {
+        $(".show-category").show();
+    }
+
+    $(".show-point").hide();
+    if (get_type == 2) {
+        $(".show-point").show();
+    }
+
+    //优惠类型：1金额券显示优惠金额，2折扣券显示折扣
+    function toggleCouponType(val) {
+        if (val == 2) {
+            $(".js-amount-block").hide();
+            $(".js-discount-block").show();
+        } else {
+            $(".js-amount-block").show();
+            $(".js-discount-block").hide();
+        }
+    }
+    toggleCouponType($("input[name='coupon_type']:checked").val());
+
+    layui.use(['form'], function () {
+        var form = layui.form;
+
+        //优惠类型切换
+        form.on('radio(couponTypeRadio)', function (data) {
+            toggleCouponType(data.value);
+        });
+
+        //首页显示
+        form.on('radio(typeRadio)', function (data) {
+            $(".show-goods").hide();
+            $(".show-category").hide();
+
+            if (data.value == 2) {
+                $(".show-goods").show();
+            } else if (data.value == 3) {
+                $(".show-category").show();
+            }
+        });
+
+        //获取类型切换
+        form.on('radio(getTypeRadio)', function (data) {
+            if (data.value == 2) {
+                $(".show-point").show();
+            } else {
+                $(".show-point").hide();
+            }
+        });
+    });
+</script>
+</body>
+</html>

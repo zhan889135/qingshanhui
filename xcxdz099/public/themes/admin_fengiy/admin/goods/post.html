@@ -1,0 +1,401 @@
+<include file="public@header" />
+<script type="text/html" id="photos-item-tpl">
+	<li id="saved-image{id}">
+		<input id="photos-{id}" type="hidden" name="thumb[]" value="{filepath}">
+		<img id="photo-{id}-preview" src="{preview_url}" style="height:80px; width: 80px;">
+		<div>
+			<a href="javascript:uploadOneImage('图片上传','#photos-{id}');">替换</a>
+			<a href="javascript:(function(){$('#saved-image{id}').remove();})();">移除</a>
+		</div>
+	</li>
+</script>
+<style>
+	.layui-select-index {
+		z-index: 1000;
+	}
+</style>
+</head>
+<body>
+<div class="wrap js-check-wrap">
+	<empty name="goods_id">
+		<ul class="nav nav-tabs">
+			<li><a href="{:url('Goods/index')}">商品列表</a></li>
+			<li class="active"><a>添加</a></li>
+		</ul>
+	</empty>
+	<form method="post" class="layui-form form-horizontal js-ajax-form margin-top-20">
+		<fieldset>
+			<div class="form-group">
+				<label class="col-sm-2 control-label"><span class="form-required">*</span>分类</label>
+				<div class="col-md-3 col-sm-5 layui-select-index">
+					<select name="p_cate_id" id="one" lay-verify="required" lay-search lay-filter="one">
+						<option value="0"></option>
+					</select>
+				</div>
+				<div class="col-md-3 col-sm-5 layui-select-index">
+					<select name="cate_id" id="two" lay-verify="required" lay-search lay-filter="two">
+						<option value="0"></option>
+					</select>
+				</div>
+			</div>
+
+			<div class="form-group">
+				<label class="col-sm-2 control-label"><span class="form-required">*</span>商品名称:</label>
+				<div class="col-md-6 col-sm-10">
+					<input type="text" class="form-control" name="goods_name" value="{$info.goods_name|default=''}" required>
+				</div>
+			</div>
+
+			<div class="form-group">
+				<label class="col-sm-2 control-label"><span class="form-required">*</span>封面</label>
+				<div class="col-md-6 col-sm-10">
+					<input type="hidden" name="image" id="thumb" value="{$info.image|default=''}">
+					<a href="javascript:uploadOneImage('图片上传','#thumb');">
+						<if condition="empty($info['image'])">
+							<img src="__TMPL__/public/assets/images/default-thumbnail.png" id="thumb-preview" width="135" style="cursor: hand"/>
+							<else/>
+							<img src="{:cmf_get_image_preview_url($info['image'])}" id="thumb-preview" width="135" style="cursor: hand"/>
+						</if>
+					</a>
+					<input type="button" class="btn btn-sm" onclick="$('#thumb-preview').attr('src','__TMPL__/public/assets/images/default-thumbnail.png');$('#thumb').val('');return false;" value="取消图片">
+				</div>
+			</div>
+
+			<div class="form-group">
+				<label class="col-sm-2 control-label"><span class="form-required">*</span>相册</label>
+				<div class="col-md-6 col-sm-10">
+					<div class="help-block text-danger">尺寸750x750px,长按图片可左右拖动,调整图片顺序</div>
+					<ul id="photos" class="pic-list list-unstyled form-inline">
+						<notempty name="info.thumb">
+							<foreach name="info.thumb" item="vo">
+								<li id="saved-image{$key}" style="cursor:pointer; margin-bottom: 5px; margin-right: 10px;">
+									<input id="photo-{$key}" type="hidden" name="thumb[]" value="{$vo}">
+									<img id="photo-{$key}-preview" src="{:cmf_get_image_preview_url($vo)}" style="height:80px;width: 80px;" onclick="parent.imagePreviewDialog('{$info.show_thumb}',{$key})">
+									<div>
+										<a href="javascript:uploadOneImage('图片上传','#photo-{$key}');">替换</a>
+										<a href="javascript:(function(){$('#saved-image{$key}').remove();})();">移除</a>
+									</div>
+								</li>
+							</foreach>
+						</notempty>
+						<a href="javascript:uploadMultiImage('图片上传','#photos','photos-item-tpl');" class="btn btn-default btn-upload upload-box">
+							<i class="layui-icon layui-icon-upload u-font-md"></i>
+							<div>选择图片</div>
+						</a>
+					</ul>
+				</div>
+			</div>
+
+			<!--<div class="form-group">
+				<label class="col-sm-2 control-label">商品视频:</label>
+				<div class="col-md-6 col-sm-10" style="display: flex">
+					<input id="file-video" class="form-control" type="text" name="video" value="{$info.video|default=''}" placeholder="请上传视频文件" style="width: 200px;">
+					<notempty name="info.video">
+						<span class="cursor" id="file-video-preview" onclick="videoPreviewDialog('{:cmf_get_file_download_url($info.video)}')" target="_blank" style="margin-left: 10px;margin-top: 7px">预览</span>
+					</notempty>
+					<a href="javascript:uploadOne('文件上传','#file-video','video');" style="margin-left: 10px;margin-top: 7px">上传</a>
+				</div>
+			</div>-->
+
+            <div class="form-group">
+                <label class="col-sm-2 control-label">标签</label>
+                <div class="col-md-6 col-sm-10">
+                    <empty name="label_list">
+                        <span class="text-muted">暂无标签，请先在【标签管理】中添加</span>
+                        <else/>
+                        <foreach name="label_list" item="label">
+                            <input type="checkbox" name="tags[]" value="{$label.name}" title="{$label.name}" <if condition="!empty($info.tags) && in_array($label.name, $info.tags)">checked</if>>
+                        </foreach>
+                    </empty>
+                </div>
+            </div>
+
+			<!-- 规格类型 -->
+			<div id="fairy-is-attribute"></div>
+			<!--商品规格表-->
+			<div id="fairy-spec-table"></div>
+			<!--商品库存表-->
+			<div id="fairy-sku-table"></div>
+
+			<!--<div class="form-group">
+				<label class="col-sm-2 control-label"><span class="form-required">*</span>运费模板</label>
+				<div class="col-md-6 col-sm-10 layui-select-index">
+					<select name="freight_id" class="form-control" lay-search>
+						<foreach name="freight_list" item="vo">
+							<option value="{$vo.id}" <if condition="($info.freight_id ?? 0) == $vo.id">selected</if>>{$vo.name}</option>
+						</foreach>
+					</select>
+				</div>
+			</div>-->
+
+            <div class="form-group">
+                <label class="col-sm-2 control-label"><span class="form-required">*</span>用户权限</label>
+                <div class="col-md-6 col-sm-10">
+                    <input type="radio" name="is_user" value="1" title="开启" <if condition="($info.is_user ?? 1) == 1">checked</if>>
+                    <input type="radio" name="is_user" value="0" title="关闭" <if condition="($info.is_user ?? 1) == 0">checked</if>>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="col-sm-2 control-label"><span class="form-required">*</span>分销员权限</label>
+                <div class="col-md-6 col-sm-10">
+                    <input type="radio" name="is_distribution" value="1" title="开启" <if condition="($info.is_distribution ?? 1) == 1">checked</if>>
+                    <input type="radio" name="is_distribution" value="0" title="关闭" <if condition="($info.is_distribution ?? 1) == 0">checked</if>>
+                </div>
+            </div>
+
+			<div class="form-group">
+				<label class="col-sm-2 control-label"><span class="form-required">*</span>虚拟销量</label>
+				<div class="col-md-6 col-sm-10">
+					<input type="number" class="form-control" name="show_sell_count" value="{$info.show_sell_count|default=''}" placeholder="请输入" required>
+				</div>
+			</div>
+
+			<div class="form-group">
+				<label class="col-sm-2 control-label"><span class="form-required">*</span>详情</label>
+				<div class="col-md-6 col-sm-10">
+					<script type="text/plain" id="content" name="content">{$info.show_content|default=''}</script>
+				</div>
+			</div>
+			<div class="form-group">
+				<div class="col-sm-offset-2 col-sm-10">
+					<button type="submit" class="btn btn-primary" lay-submit lay-filter="submit">
+						<notempty name="goods_id">保存<else />添加</notempty>
+					</button>
+				</div>
+			</div>
+		</fieldset>
+	</form>
+</div>
+<script src="__STATIC__/js/admin.js"></script>
+<script type="text/javascript" src="__STATIC__/js/ueditor/ueditor.config.js"></script>
+<script type="text/javascript" src="__STATIC__/js/ueditor/ueditor.all.min.js"></script>
+<!--编辑器支持秀米-->
+<script type="text/javascript" src="__STATIC__/js/ueditor/xiumi/xiumi-ue-dialog-v5.js"></script>
+<link rel="stylesheet" type="text/css" href="__STATIC__/js/ueditor/xiumi/xiumi-ue-v5.css" />
+<script type="text/javascript">
+	$(function () {
+		//商品详情
+		editorcontent = new baidu.editor.ui.Editor();
+		editorcontent.render('content');
+		try {
+			editorcontent.sync();
+		} catch (err) {
+		}
+	});
+</script>
+<script>
+	// 多图拖拽排序
+	new Sortable(photos, {
+		animation: 150,
+		ghostClass: 'blue-background-class'
+	});
+
+	var goods_id = "{$goods_id}"
+
+	//二级分类
+	layui.use('form', function () {
+		var form = layui.form;
+
+		var one = $("#one"),
+				two = $("#two"),
+				one_id = "{$info['p_cate_id'] ?? 0}",
+				two_id = "{$info['cate_id'] ?? 0}",
+				dataList = [];
+
+		$.ajax({
+            url: '/admin/Goods/getGoodsCategory',
+			type: "GET",
+			async: false,
+			success: function (res) {
+				if (res.code === 1) {
+					dataList = res.data;
+				} else {
+					layer.msg(res.msg, {icon: 7});
+				}
+			}
+		});
+
+		//初始将省份数据赋予
+		for (var i = 0; i < dataList.length; i++) {
+			addEle(one, dataList[i].code, dataList[i].name, 'one');
+			if (dataList[i].code == one_id) {
+				for (var c = 0; c < dataList[i].childList.length; c++) {
+					addEle(two, dataList[i].childList[c].code, dataList[i].childList[c].name, 'two');
+				}
+			}
+		}
+
+		//赋予完成 重新渲染select
+		form.render('select');
+
+		//向select中 追加内容
+		function addEle(ele, value, name, type) {
+			var optionStr;
+			if (type == 'one' && value == one_id) {
+				optionStr = "<option value=" + value + " selected>" + name + "</option>";
+			} else if (type == 'two' && value == two_id) {
+				optionStr = "<option value=" + value + " selected>" + name + "</option>";
+			} else {
+				optionStr = "<option value=" + value + " >" + name + "</option>";
+			}
+
+			ele.append(optionStr);
+		}
+
+		//移除select中所有项 赋予初始值
+		function removeEle(ele) {
+			ele.find("option").remove();
+			var optionStar = "<option value=" + "0" + "></option>";
+			ele.append(optionStar);
+		}
+
+		var isCode,
+				isChildItem;
+
+		//选定省份后 将该省份的数据读取追加上
+		form.on('select(one)', function (data) {
+			isCode = data.value;
+			$.each(dataList, function (i, item) {
+				if (isCode == item.code) {
+					isChildItem = i;
+					return isChildItem;
+				}
+			});
+			removeEle(two);
+			$.each(dataList[isChildItem].childList, function (i, item) {
+				addEle(two, item.code, item.name, 'two');
+			})
+			//重新渲染select
+			form.render('select');
+		})
+	})
+
+	// 商品规格
+	var specData = [];
+	var skuData = {}
+	var is_attribute = 0;
+	if (goods_id) {
+		//获取数据
+		$.ajax({
+			url: '/admin/Goods/getEditData',
+			type: "POST",
+			data: {goods_id: goods_id},
+			async: false,
+			success: function (res) {
+				if (res.code === 1) {
+					specData = res.data.specData;
+					skuData = res.data.skuData;
+					is_attribute = res.data.is_attribute;
+				} else {
+					layer.msg(res.msg, {icon: 7});
+				}
+			}
+		});
+	}
+
+	//layui方法===========================================
+	layui.config({
+		base: '__TMPL__/public/lib/sku-module/', // 设定扩展的 layui 模块的所在目录，一般用于外部模块扩展
+	}).use(['form', 'skuTable'], function () {
+		var form = layui.form,
+				skuTable = layui.skuTable;
+		//商品规格
+		var obj = skuTable.render({
+			isAttributeValue: is_attribute, //规格类型 0统一规格 1多规格
+			isAttributeElemId: 'fairy-is-attribute', //规格类型容器id
+			specTableElemId: 'fairy-spec-table', //规格表容器id
+			skuTableElemId: 'fairy-sku-table', //sku表容器id
+			sortable: true, //规格拖拽排序
+			rowspan: true, //sku表相同属性值是否合并行
+			specData: specData, //规格数据
+			skuData: skuData, //多规格格式
+			requestSuccessCode: 1, //请求成功返回状态码值
+			uploadUrl: './uploadImage', //上传接口地址，接口要求返回格式参考 upload.json
+			//统一规格配置项
+			singleSkuTableConfig: {
+				thead: [
+					{title: '价格', icon: 'layui-icon-cols'},
+					{title: '分销价', icon: 'layui-icon-cols'},
+					{title: '原价', icon: 'layui-icon-cols'},
+					{title: '库存', icon: 'layui-icon-cols'},
+				],
+				tbody: [
+					{type: 'input', field: 'price', value: '', verify: 'required|number', reqtext: '价格不能为空'},
+					{type: 'input', field: 'distribution_price', value: '0', verify: 'number', reqtext: ''},
+					{type: 'input', field: 'original_price', value: '', verify: 'required|number', reqtext: '原价不能为空'},
+					{type: 'input', field: 'stock', value: '', verify: 'required|number', reqtext: '库存不能为空'},
+				]
+			},
+			//多规格配置项
+			multipleSkuTableConfig: {
+				thead: [
+					{title: '图片', icon: ''},
+					{title: '价格', icon: 'layui-icon-cols'},
+					{title: '分销价', icon: 'layui-icon-cols'},
+					{title: '原价', icon: 'layui-icon-cols'},
+					{title: '库存', icon: 'layui-icon-cols'},
+				],
+				tbody: [
+					{type: 'image', field: 'image', value: '', verify: '', reqtext: ''},
+					{type: 'input', field: 'price', value: '', verify: 'required|number', reqtext: '价格不能为空'},
+					{type: 'input', field: 'distribution_price', value: '0', verify: 'number', reqtext: ''},
+					{type: 'input', field: 'original_price', value: '', verify: 'required|number', reqtext: '原价不能为空'},
+					{type: 'input', field: 'stock', value: '', verify: 'required|number', reqtext: '库存不能为空'},
+				]
+			},
+			// 统一规格格式
+			// skuData: {
+			//     'price': '80',
+			//     'market_price': '100',
+			//     'cost_price': '60',
+			//     'stock': '999',
+			//     'status': '0',
+			// }
+		});
+		//监听规格添加
+		form.on('submit(submit)', function (data) {
+			//获取表单数据
+			var attr_data = [];
+			if (data.field.is_attribute == 1) {
+				//获取规格数据
+				attr_data = obj.getSpecData();
+				var state = Object.keys(data.field).some(function (item, index, array) {
+					return item.startsWith('skus');
+				});
+				if (!state) {
+					layer.msg('sku表数据不能为空', {icon: 5, anim: 6});
+				}
+			}
+			var post_data = data.field;
+			post_data.goods_id = goods_id;
+			post_data.attr_data = attr_data;
+			$.ajax({
+				url: '/admin/Goods/post',
+				type: "POST",
+				data: post_data,
+				success: function (res) {
+					if (res.code === 1) {
+
+						layer.msg(res.msg, {icon: 1});
+						if (!goods_id) {
+							setTimeout(function () {
+								parent.location.reload();
+							}, 1000)
+						} else {
+							setTimeout(function () {
+								location.reload();
+							}, 1000)
+						}
+					} else {
+						layer.msg(res.msg, {icon: 7});
+					}
+				}
+			});
+
+			return false;
+		});
+	})
+</script>
+</body>
+</html>

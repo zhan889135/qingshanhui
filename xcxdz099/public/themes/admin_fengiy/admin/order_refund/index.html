@@ -1,0 +1,306 @@
+<include file="public@header"/>
+<link href="__TMPL__/public/assets/css/common.css" rel="stylesheet">
+</head>
+<body>
+<div class="wrap js-check-wrap">
+	<form class="well form-inline margin-top-20 layui-form layui-row layui-col-space16" method="get" action="" id="ljz-form-search">
+		<div class="layui-col-md4">
+			<div class="layui-form-item" style="margin-bottom: 0;">
+				<label class="layui-form-label" style="width: 100px">订单号</label>
+				<div class="layui-input-block">
+					<input type="text" class="form-control" name="order_num" style="width: 240px;" value="{:input('order_num/s','')}" placeholder="请输入订单号">
+				</div>
+			</div>
+		</div>
+		<div class="layui-col-md8">
+			<div class="layui-form-item" style="margin-bottom: 0;">
+				<label class="layui-form-label" style="width: 100px">提交时间</label>
+				<div class="layui-input-block">
+					<input type="text" class="form-control" name="order_date" id="laydate-range-datetime" style="width: 240px;" placeholder="请选择下单时间段">
+				</div>
+			</div>
+		</div>
+		<div class="margin-top-20" style="margin-left: 110px">
+			<input type="submit" class="btn btn-primary" id="bt_search" value="搜索"/>
+			<a class="btn btn-danger" href="{:url('OrderRefund/index')}">清空</a>
+			<!--<input type="submit" class="btn btn-info" id="bt_output" value="导出"/>-->
+		</div>
+	</form>
+	<div class="layui-tab layui-tab-brief" lay-filter="LAY-order-tab">
+		<ul class="layui-tab-title order-tab">
+			<li <if condition="$status == 0">class="layui-this"</if>>
+			<a href="{:url('index',array_merge($params,['status'=>0]))}" style='text-decoration:none;color: inherit'>
+				全部
+			</a>
+			</li>
+			<foreach name="count" key="key" item="vo">
+				<li <if condition="$key == $status">class="layui-this"</if>>
+				<a href="{:url('index',array_merge($params,['status'=>$key]))}" style='text-decoration:none;color: inherit'>
+					{$vo.name}({$vo.count})
+				</a>
+				</li>
+			</foreach>
+		</ul>
+		<div class="margin-top-20 table-responsive">
+			<table class="table order-table">
+				<thead>
+				<tr class="tab-header">
+					<th width="65%">
+						<table class="th-table">
+							<tr>
+								<th width="5%">ID</th>
+								<th width="65%">退款商品</th>
+								<th width="15%">单价</th>
+								<th width="15%">数量</th>
+							</tr>
+						</table>
+					</th>
+					<th width="12%">退款金额</th>
+					<th width="8%">状态</th>
+					<th width="15%">操作</th>
+				</tr>
+				</thead>
+				<tbody><tr class="tr-pipe"></tr></tbody>
+				<foreach name="list" item="vo">
+					<tbody>
+					<tr class="tr-header">
+						<td colspan="4">
+							<b>{$vo.create_time|date="Y-m-d H:i"}</b>
+							<span style="margin-left: 10px;"><cite>订单号：</cite>{$vo.order_num}</span>
+							<if condition="!empty($vo.user_info)">
+								<img class="layui-circle" src="{$vo.user_info.avatar}" alt="" width="20" height="20">
+								<span style="margin-left: 10px;">{$vo.user_info.nickname}({$vo.user_id})</span>
+								<else/>
+								<span style="margin-left: 10px;">已注销({$vo.user_id})</span>
+							</if>
+							<if condition="$vo.type == 3">
+								<span class="layui-btn layui-btn-primary layui-border-blue layui-btn-xs" style="margin-left: 10px;">换货</span>
+								<elseif condition="$vo.type == 2" />
+								<span class="layui-btn layui-btn-primary layui-border-orange layui-btn-xs" style="margin-left: 10px;">退货退款</span>
+								<else/>
+								<span class="layui-btn layui-btn-primary layui-border-green layui-btn-xs" style="margin-left: 10px;">仅退款</span>
+							</if>
+							<if condition="!empty($vo.refund_exp_num)">
+								<span class="layui-btn layui-btn-primary layui-border-cyan layui-btn-xs" style="margin-left: 10px;">买家发货：{$vo.refund_exp_name}({$vo.refund_exp_num})</span>
+							</if>
+							<if condition="!empty($vo.exp_num)">
+								<span class="layui-btn layui-btn-primary layui-border-cyan layui-btn-xs" style="margin-left: 10px;">换货发货：{$vo.exp_name}({$vo.exp_num})</span>
+							</if>
+						</td>
+					</tr>
+					<tr class="tr-goods">
+						<td>
+							<table class="goods-item">
+								<notempty name="$vo.goods_list">
+									<foreach name="$vo.goods_list" item="goods" key="key">
+										<tr>
+											<td width="5%" class="text-center">{$goods.goods_id}</td>
+											<td width="65%">
+												<div class="img">
+													<img class="img-rounded" src="{:cmf_get_image_preview_url($goods.image)}" alt="" width="70" height="70">
+												</div>
+												<div class="title">
+													{$goods.goods_name}
+												</div>
+												<notempty name="$goods.sku_name_value">
+													<span class="tags">{$goods.sku_name_value}</span>
+												</notempty>
+												<notempty name="$vo.exchange_sku_name">
+													<span class="tags">换货：{$vo.exchange_sku_name}</span>
+												</notempty>
+											</td>
+											<td width="15%" class="text-center">&yen; {$goods.one_price}</td>
+											<td width="15%" class="text-center">{$goods.count}</td>
+										</tr>
+									</foreach>
+								</notempty>
+							</table>
+						</td>
+						<td class="text-center">
+							<div class="price">&yen; {$vo.refund_amount}</div>
+						</td>
+						<td class="text-center">
+							<div class="status">
+								<foreach name="status_list" item="item">
+									<if condition="$item.status eq $vo.status">
+										<span class="layui-badge {$item.color}">{$item.name}</span>
+									</if>
+								</foreach>
+							</div>
+						</td>
+						<td class="text-center">
+							<div class="operate">
+								<if condition="$vo.status == 1 || $vo.status == 8">
+									<a class="layui-bg-red-light layui-circle op-btn" lay-on="order-refund" data-toggle="tooltip" title="处理退款" data-id="{$vo.id}" data-status="{$vo.status}" data-type="{$vo.type}">
+										<i class="layui-icon layui-icon-util"></i>
+									</a>
+								</if>
+
+								<if condition="$vo.type == 3 && $vo.status == 12">
+									<a class="layui-bg-green-light layui-circle op-btn" onclick="send({$vo.id});" data-toggle="tooltip" title="换货发货">
+										<i class="layui-icon layui-icon-release"></i>
+									</a>
+								</if>
+
+								<a class="layui-bg-orange-light layui-circle op-btn" href="javascript:parent.openIframeLayer('{:url('OrderRefund/reason',['id'=>$vo['id']])}','售后详情',{area: ['800px', '600px']});" data-toggle="tooltip" title="售后详情">
+									<i class="layui-icon layui-icon-engine"></i>
+								</a>
+
+								<a class="layui-bg-gray-light layui-circle op-btn" href="javascript:parent.openIframeLayer('{:url('Order/details',['order_num'=>$vo['order_num']])}','订单详情',{area: ['80%', '80%']});" data-toggle="tooltip" title="订单详情">
+									<i class="layui-icon layui-icon-more"></i>
+								</a>
+							</div>
+						</td>
+					</tr>
+					<tr class="tr-footer">
+						<td colspan="4">
+							<div>
+								<notempty name="vo.refund_thumb">
+									<foreach name="vo.refund_thumb" item="refund_thumb">
+										<a href="javascript:imagePreviewDialog('{:cmf_get_image_preview_url($refund_thumb)}');">
+											<img src="{:cmf_get_image_preview_url($refund_thumb)}" height="30">
+										</a>
+									</foreach>
+								</notempty>
+							</div>
+							<span>退款原因：{$vo.refund_reason}</span>
+							<span>退款描述：{$vo.refund_desc}</span>
+						</td>
+					</tr>
+					<tr class="tr-pipe"></tr>
+					</tbody>
+				</foreach>
+			</table>
+		</div>
+	</div>
+	<div class="pagination">{$page}</div>
+</div>
+<script src="__STATIC__/js/admin.js"></script>
+<script>
+	jQuery(function($) {
+		// 条件查询
+		$("#bt_search").click(function(){
+			$("#ljz-form-search").removeAttr('action');
+			$("#ljz-form-search").attr('action',"{:url('OrderRefund/index')}" );
+			$("#ljz-form-search").submit();
+		});
+		// 数据导出成excel表格
+		$("#bt_output").click(function(){
+			$("#ljz-form-search").removeAttr('action');
+			$("#ljz-form-search").attr('action',"{:url('OrderRefund/excelExport')}" );
+			$("#ljz-form-search").submit();
+		});
+	})
+
+	layui.use(function () {
+		var laydate = layui.laydate,
+				layer = layui.layer,
+				util = layui.util;
+
+		// 日期时间范围
+		laydate.render({
+			elem: '#laydate-range-datetime',
+			type: 'datetime',
+			range: true,
+			format: 'yyyy-MM-dd HH:mm'
+		});
+
+		//操作订单
+		util.on('lay-on', {
+			//处理退款
+			'order-refund': function () {
+				var orderId = $(this).attr("data-id"); //当前订单ID
+				var status = $(this).attr("data-status");
+				var type = $(this).attr("data-type");
+				var msg;
+
+				if (type === 3 && status === 8) {
+					msg = '确认同意收货并换货？';
+				} else if (type === 2 && status === 8) {
+					msg = '确认同意收货并退款？';
+				} else {
+					msg = '确认通过审核？';
+				}
+
+				layer.confirm(msg, {
+					btn: ['确定', '拒绝'] //按钮
+				}, function () {
+					$.ajax({
+						url: 'confirmCancel',
+						type: "POST",
+						data: {id: orderId, status: 1},
+						success: function (res) {
+							if (res.code == 1) {
+								layer.msg(res.msg, {icon: 1, time: 1000}, function () {
+									location.reload();
+								});
+							} else {
+								layer.msg(res.msg, {icon: 7});
+							}
+						}
+					});
+				}, function () {
+					layer.prompt({title: '请输入拒绝原因', formType: 2}, function (value, index, elem) {
+						if (value === '') return elem.focus();
+
+						$.ajax({
+							url: 'confirmCancel',
+							type: "POST",
+							data: {id: orderId, status: 2, text: value},
+							success: function (res) {
+								if (res.code == 1) {
+									layer.close(index);
+									layer.msg(res.msg, {icon: 1, time: 1000}, function () {
+										location.reload();
+									});
+								} else {
+									layer.msg(res.msg, {icon: 7});
+								}
+							}
+						});
+					});
+				});
+			},
+		})
+	})
+
+	function send(id) {
+		openIframeLayer(`{:url('OrderRefund/send')}?id=${id}`, '订单发货', {
+			area: ['800px', '600px'],
+			btn: ['确定', '取消'],
+			yes: function (index, layero) {
+
+				var iframeWin = window[layero.find('iframe')[0]['name']];
+				var str = iframeWin.confirm();
+				var data = str['data'];
+
+				if (!str.data.exp_id) {
+					layer.msg('请选择快递公司');
+					return;
+				}
+
+				if (!str.data.exp_num) {
+					layer.msg('请填写快递单号');
+					return;
+				}
+				$.ajax({
+					type: "POST",
+					url: "send",
+					data: data,
+					success: function (res) {
+						if (res.code == 1) {
+							layer.close(index);
+							layer.msg(res.msg, {icon: 1, time: 1000}, function () {
+								location.reload();
+							});
+						} else {
+							layer.msg(res.msg, {icon: 7});
+						}
+					},
+				})
+			}
+		});
+	}
+</script>
+</body>
+</html>

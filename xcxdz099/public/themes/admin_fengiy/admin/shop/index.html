@@ -1,0 +1,131 @@
+<include file="public@header" />
+</head>
+<body>
+<div class="wrap js-check-wrap">
+	<form class="well form-inline margin-top-20 layui-form" method="get" action="{:url('Shop/index')}" style="display: flex;flex-wrap: wrap">
+		<div>
+			<span>关键字：</span>
+			<div class="layui-inline">
+				<input type="text" class="form-control" name="keyword"  value="{:input('request.keyword/s','')}" placeholder="关键字">
+			</div>
+		</div>
+		<div style="margin-left: 10px">
+			<span>状态：</span>
+			<div class="layui-inline">
+				<select name="status" lay-search >
+					<option value="0">全部</option>
+					<foreach name="status_list" item="item">
+						<option value="{$key+1}" <if condition="($key+1) == input('request.status')">selected</if>>{$item}</option>
+					</foreach>
+				</select>
+			</div>
+		</div>
+		<div style="margin-left: 10px">
+			<span>提交时间：</span>
+			<div class="layui-inline" id="create-time">
+				<div class="layui-input-inline" style="width: 150px;">
+					<input type="text" autocomplete="off" id="create-startDate" class="layui-input" name="start_time" value="{:input('request.start_time')}" placeholder="开始日期">
+				</div>
+				-
+				<div class="layui-input-inline" style="width: 150px;">
+					<input type="text" autocomplete="off" id="create-endDate" class="layui-input" name="end_time" value="{:input('request.end_time')}" placeholder="结束日期">
+				</div>
+			</div>
+		</div>
+		<div style="margin-left: 10px">
+			<input type="submit" class="btn btn-primary" value="搜索" />
+			<a class="btn btn-danger" href="{:url('Shop/index')}">清空</a>
+		</div>
+	</form>
+	<table class="table table-hover table-bordered margin-top-20">
+		<thead>
+		<tr>
+			<th width="50">ID</th>
+			<th>用户信息</th>
+			<th>门店</th>
+			<th>手机号</th>
+			<th>联系人</th>
+			<th>营业时间</th>
+			<th>状态</th>
+			<th width="140">提交时间</th>
+			<th width="180">操作</th>
+		</tr>
+		</thead>
+		<tbody>
+		<foreach name="list" item="vo">
+			<tr>
+				<td>{$vo.id}</td>
+				<td>{$vo.nickname} (ID:{$vo.user_id})</td>
+				<td>{$vo.shop_name}</td>
+				<td>{$vo.phone}</td>
+				<td>{$vo.username}</td>
+				<td>{$vo.business_time}</td>
+				<td>{$vo.status_desc}</td>
+				<td>{$vo.create_time|date="Y-m-d H:i"}</td>
+				<td>
+					<if condition="$vo.status == 0">
+						<a class="btn btn-xs btn-primary" onclick="check({$vo.id})">处理</a>
+					</if>
+					<if condition="$vo.status == 2">
+						<a class="btn btn-xs btn-warning" onclick="refuse_reason('{$vo.refuse_reason}')">驳回</a>
+					</if>
+					<!--<a class="btn btn-xs btn-info" href="javascript:parent.openIframeLayer('{:url('Shop/info',array('id'=>$vo['id']))}','{$vo.shop_name}',{area:['60%','60%']});">详情</a>-->
+					<a class="btn btn-xs btn-danger js-ajax-delete" href="{:url('Shop/delete',array('id'=>$vo['id']))}">{:lang('DELETE')}</a>
+				</td>
+			</tr>
+		</foreach>
+		</tbody>
+	</table>
+	<div class="pagination">{$page}</div>
+</div>
+<script src="__STATIC__/js/admin.js"></script>
+<script>
+	layui.use(['layer', 'form', 'slider', 'laydate'], function () {
+		let laydate = layui.laydate;
+
+		// 日期时间范围
+		laydate.render({
+			elem: '#create-time',
+			range: ['#create-startDate', '#create-endDate'],
+			rangeLinked: true,
+			type: 'datetime'
+		});
+	});
+
+	function refuse_reason(text) {
+		layer.alert(text, {title: '驳回原因'});
+	}
+
+	function check(id) {
+		layer.confirm('是否已处理此申请？', {
+			btn: ['通过', '驳回'] //按钮
+		}, function () {
+			setStatus(id, 1, '')
+		}, function () {
+			layer.prompt({title: '请说明驳回原因', formType: 2}, function (text, index) {
+				setStatus(id, 2, text);
+			});
+		});
+	}
+
+	function setStatus(id, status, text) {
+		$.ajax({
+			url: '/admin/Shop/update',
+			type: "POST",
+			data: {id: id, status: status, text: text},
+			success: function (res) {
+				if (res.code == 1) {
+					layer.msg(res.msg, {icon: 1});
+					setTimeout(function () {
+						location.reload()
+					}, 1500);
+
+				} else {
+					layer.msg(res.msg, {icon: 7});
+				}
+			}
+		});
+	}
+</script>
+</body>
+</html>

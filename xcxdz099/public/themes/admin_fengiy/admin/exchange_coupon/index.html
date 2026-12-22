@@ -1,0 +1,59 @@
+<include file="public@header"/>
+</head>
+<body>
+<div class="wrap js-check-wrap">
+    <ul class="nav nav-tabs">
+        <li class="{$type==0?'active':''}"><a href="{:url('ExchangeCoupon/index')}">全部</a></li>
+        <li class="{$type==1?'active':''}"><a href="{:url('ExchangeCoupon/index',array('type'=>1))}">商品兑换券</a></li>
+        <li class="{$type==2?'active':''}"><a href="{:url('ExchangeCoupon/index',array('type'=>2))}">服务兑换券</a></li>
+        <li class="{$type==3?'active':''}"><a href="{:url('ExchangeCoupon/index',array('type'=>3))}">活动兑换券</a></li>
+        <li><a href="{:url('ExchangeCoupon/post')}">添加</a></li>
+        <li><a href="{:url('ExchangeCoupon/send')}">发放兑换券</a></li>
+        <li><a href="{:url('ExchangeCoupon/userList')}">发放记录</a></li>
+    </ul>
+    <table class="table table-hover table-bordered margin-top-20">
+        <thead>
+        <tr>
+            <th width="50">ID</th>
+            <th>名称</th>
+            <th width="80">兑换范围</th>
+            <th>兑换对象</th>
+            <th width="180">兑换有效期</th>
+            <th width="80">已发放</th>
+            <th width="80">已兑换</th>
+            <th width="80">状态</th>
+            <th width="230">操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        <foreach name="list" item="vo">
+            <tr>
+                <td>{$vo.id}</td>
+                <td>{$vo.name}</td>
+                <td>{$vo.type_desc}</td>
+                <td>{$vo.target_name}</td>
+                <td>{$vo.start_time} 至 {$vo.end_time}</td>
+                <td>{$vo.send_count}</td>
+                <td>{$vo.use_count}</td>
+                <td>
+                    <if condition="$vo['status'] == 1">
+                        <span class="label label-success">启用</span>
+                    <else/>
+                        <span class="label label-default">停用</span>
+                    </if>
+                </td>
+                <td>
+                    <a class="btn btn-xs btn-success" href="{:url('ExchangeCoupon/send',array('coupon_id'=>$vo['id']))}">发放</a>
+                    <a class="btn btn-xs btn-info" href="{:url('ExchangeCoupon/userList',array('coupon_id'=>$vo['id']))}">记录</a>
+                    <a class="btn btn-xs btn-primary" href="javascript:parent.openIframeLayer('{:url('ExchangeCoupon/post',array('id'=>$vo['id']))}','{$vo.name}',{area:['70%','80%'],end:function (){location.reload();}});">编辑</a>
+                    <a class="btn btn-xs btn-danger js-ajax-delete" href="{:url('ExchangeCoupon/delete',array('id'=>$vo['id']))}">删除</a>
+                </td>
+            </tr>
+        </foreach>
+        </tbody>
+    </table>
+    <div class="pagination">{$page}</div>
+</div>
+<script src="__STATIC__/js/admin.js"></script>
+</body>
+</html>

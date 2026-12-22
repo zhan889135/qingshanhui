@@ -1,0 +1,147 @@
+<include file="public@header" />
+<style>
+    .freight-table {
+        width: 100%;
+        border: 1px solid #e5e5e5;
+        margin-bottom: 20px;
+    }
+    .freight-table th, .freight-table td {
+        border: 1px solid #e5e5e5;
+        padding: 8px 10px;
+    }
+    .freight-table thead tr:first-child th {
+        background: #f5f5f5;
+    }
+    .freight-table thead tr:first-child th:first-child {
+        text-align: left;
+    }
+    .freight-table thead tr:first-child th:last-child {
+        text-align: right;
+    }
+    .freight-table tbody tr.title-row {
+        background: #F7F7F7;
+    }
+    .freight-table tbody td {
+        text-align: center;
+    }
+    .freight-table tbody td:first-child,
+    .freight-table tbody td:nth-child(2) {
+        text-align: left;
+    }
+    .no-city-row th {
+        text-align: left !important;
+        font-weight: normal;
+    }
+    .no-city-row span.label {
+        color: #666;
+    }
+    .btn-operate {
+        margin-left: 10px;
+    }
+</style>
+</head>
+<body>
+<div class="wrap js-check-wrap">
+    <ul class="nav nav-tabs">
+        <li class="active"><a href="{:url('index')}">运费模板列表</a></li>
+        <li><a href="{:url('post')}">添加运费模板</a></li>
+    </ul>
+
+    <form class="well form-inline margin-top-20 layui-form" method="get" action="{:url('index')}" style="display: flex;flex-wrap: wrap">
+        <div>
+            <span>关键字：</span>
+            <div class="layui-inline">
+                <input type="text" class="form-control" name="keyword"  value="{:input('request.keyword/s','')}" placeholder="模板名称">
+            </div>
+        </div>
+
+        <div style="margin-left: 10px">
+            <input type="submit" class="btn btn-primary" value="搜索" />
+            <a class="btn btn-danger" href="{:url('index')}">重置</a>
+        </div>
+    </form>
+
+    <div class="margin-top-20">
+        <notempty name="list">
+            <foreach name="list" item="vo">
+                <table class="freight-table" cellpadding="0" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th colspan="2">{$vo.name}</th>
+                            <th colspan="4" style="text-align: right; padding: 0 10px;">
+                                <a class="btn btn-xs btn-primary btn-operate" href="javascript:parent.openIframeLayer('{:url('post',['id'=>$vo['id']])}','编辑运费模板',{area:['80%','90%']});">编辑</a>
+                                <a class="btn btn-xs btn-danger btn-operate js-ajax-delete" href="{:url('delete',['id'=>$vo['id']])}">删除</a>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="title-row">
+                            <th style="width: 85px; text-align: left;">运送方式</th>
+                            <th style="min-width: 300px;">运送到</th>
+                            <th style="width: 80px;">首件(个)</th>
+                            <th style="width: 80px;">运费(元)</th>
+                            <th style="width: 80px;">续件(个)</th>
+                            <th style="width: 80px;">运费(元)</th>
+                        </tr>
+                        <tr>
+                            <td>
+                                <if condition="$vo.transport == 1">快递
+                                <elseif condition="$vo.transport == 2"/>物流
+                                <else />-
+                                </if>
+                            </td>
+                            <td>全国</td>
+                            <td>{$vo.first_number|default=1}</td>
+                            <td>{$vo.first_price|default=0}</td>
+                            <td>{$vo.continue_number|default=1}</td>
+                            <td>{$vo.continue_price|default=0}</td>
+                        </tr>
+                        <!-- 指定地区运费 -->
+                        <notempty name="vo.ext_data.cityData">
+                            <foreach name="vo.ext_data.cityData" item="city">
+                                <tr>
+                                    <td>
+                                        <if condition="$vo.transport == 1">快递
+                                        <elseif condition="$vo.transport == 2"/>物流
+                                        <else />-
+                                        </if>
+                                    </td>
+                                    <td>{$city.city}</td>
+                                    <td>{$city.first_number}</td>
+                                    <td>{$city.first_price}</td>
+                                    <td>{$city.continue_number}</td>
+                                    <td>{$city.continue_price}</td>
+                                </tr>
+                            </foreach>
+                        </notempty>
+                        <!-- 不可配送区域 -->
+                        <notempty name="vo.ext_data.noCityData">
+                            <tr class="no-city-row">
+                                <th colspan="6" style="text-align: left;">
+                                    <span class="label">不可配送区域：</span>
+                                    <php>
+                                        $noCityNames = [];
+                                        foreach($vo['ext_data']['noCityData'] as $noCityItem){
+                                            $noCityNames[] = $noCityItem['city'];
+                                        }
+                                        echo implode('，', $noCityNames);
+                                    </php>
+                                </th>
+                            </tr>
+                        </notempty>
+                    </tbody>
+                </table>
+            </foreach>
+        <else />
+            <div style="text-align: center; padding: 50px; color: #999;">
+                暂无运费模板，请点击上方"添加运费模板"按钮添加
+            </div>
+        </notempty>
+    </div>
+
+    <div class="pagination">{$page}</div>
+
+</div>
+<script src="__STATIC__/js/admin.js"></script>
+</body>
+</html>

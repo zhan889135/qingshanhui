@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>XIUMI connect</title>
+    <style>
+        html,
+        body {
+            padding: 0;
+            margin: 0;
+        }
+
+        #xiumi {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: none;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+
+<body>
+    <iframe id="xiumi" src="https://xiumi.us/studio/v5#/paper"></iframe>
+    <script type="text/javascript" src="internal.js"></script>
+    <script>
+        var xiumi = document.getElementById('xiumi');
+        var xiumi_url = "https://xiumi.us";
+        // 兼容秀米不同版本：接受 xiumi.us 和 statics.xiumi.us 两种 origin
+        var allowed_origins = ["https://xiumi.us", "https://statics.xiumi.us"];
+        console.log("xiumi_url is %o", xiumi_url);
+        xiumi.onload = function () {
+            // console.log("postMessage to %o", xiumi_url);
+            // "XIUMI:3rdEditor:Connect" 是特定标识符，不能修改，大小写敏感
+            xiumi.contentWindow.postMessage('XIUMI:3rdEditor:Connect', xiumi_url);
+        };
+        document.addEventListener("mousewheel", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+        });
+        window.addEventListener('message', function (event) {
+            console.log("Received message from xiumi, origin: %o", event.origin);
+            if (allowed_origins.indexOf(event.origin) === -1) {
+                // console.warn('秀米 origin 校验失败, 忽略. 收到:', event.origin, '允许:', allowed_origins);
+                return;
+            }
+
+            var html = event.data;
+
+            // 把 UEditor DTD 表不支持的 HTML5 标签全部替换为 <div> 或 <span>
+            // UEditor 1.4.3 的 DTD 只定义了 HTML4 标签，遇到 section/article/aside/header/footer/nav/main 等
+            // 会抛 "Cannot read properties of undefined (reading 'XXX')"
+            var html5BlockTags = ['section','article','aside','header','footer','nav','main','figure','figcaption','hgroup','details','summary','address'];
+            html5BlockTags.forEach(function (tag) {
+                var re = new RegExp('<(\\/?)' + tag + '\\b', 'gi');
+                html = html.replace(re, '<$1div');
+            });
+            // HTML5 行内标签替换为 span
+            var html5InlineTags = ['mark','time','output','progress','meter','ruby','rt','rp','bdi','bdo','wbr'];
+            html5InlineTags.forEach(function (tag) {
+                var re = new RegExp('<(\\/?)' + tag + '\\b', 'gi');
+                html = html.replace(re, '<$1span');
+            });
+
+            // 提取 HTML 中所有远程图片 URL：<img src="..."> 和 CSS url(...)
+            // 秀米会把 url 内的引号 HTML 实体化为 &quot; 以兼容 style="..." 属性，
+            // 所以 url() 内引号形式可能是 " ' 或 &quot;
+            var srcs = [];
+            var seen = {};
+            function isRemote(src) {
+                return /^https?:\/\//i.test(src) && src.indexOf(location.host) === -1;
+            }
+            // 1) <img src="...">
+            var imgRegex = /<img\b[^>]*?\bsrc\s*=\s*(["'])([^"']+)\1/gi;
+            var m;
+            while ((m = imgRegex.exec(html)) !== null) {
+                var src = m[2];
+                if (!isRemote(src) || seen[src]) continue;
+                seen[src] = true;
+                srcs.push(src);
+            }
+            // 2) url("...") / url('...') / url(...) 标准引号
+            var bgRegex = /url\s*\(\s*(['"])([^'")]+)\1\s*\)/gi;
+            while ((m = bgRegex.exec(html)) !== null) {
+                var src = m[2];
+                if (!isRemote(src) || seen[src]) continue;
+                seen[src] = true;
+                srcs.push(src);
+            }
+            // 3) url(&quot;...&quot;) HTML 实体引号（秀米 style 属性中常见）
+            var bgHtmlEntRegex = /url\s*\(\s*&quot;([^&"]+)&quot;\s*\)/gi;
+            while ((m = bgHtmlEntRegex.exec(html)) !== null) {
+                var src = m[1];
+                if (!isRemote(src) || seen[src]) continue;
+                seen[src] = true;
+                srcs.push(src);
+            }
+
+            // 没有远程图片，直接插入并关闭
+            // 第3个参数 notNeedFilter=true 跳过 XSS/inputRule 过滤，
+            // 避免 dtd 表无 section 定义时抛 'Cannot read properties of undefined (reading SECTION)'
+            if (srcs.length === 0) {
+                editor.execCommand('insertHtml', html, true);
+                dialog.close();
+                return;
+            }
+
+            // 直接 XHR 调用后端抓图，绕过 UEditor catchremoteimage 插件
+            var actionName = editor.getOpt('catcherActionName');
+            var url = editor.getActionUrl(actionName);
+            var xhr = new XMLHttpRequest();
+            var settled = false;
+
+            function done() {
+                if (settled) return;
+                settled = true;
+                try { xhr.abort(); } catch (e) {}
+                // 第3个参数 notNeedFilter=true 跳过 XSS/inputRule 过滤，
+                // 避免 dtd 表无 section 定义时抛 'Cannot read properties of undefined (reading SECTION)'
+                try {
+                    editor.execCommand('insertHtml', html, true);
+                } catch (e) {
+                    console.error('插入秀米HTML失败:', e, '前200字符:', html.substring(0, 200));
+                }
+                dialog.close();
+            }
+
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState !== 4) return;
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    try {
+                        var resp = JSON.parse(xhr.responseText);
+                        if (resp && resp.list && resp.list.length) {
+                            resp.list.forEach(function (item) {
+                                if (item.state === 'SUCCESS' && item.source && item.url) {
+                                    // 全局替换 source URL：source URL 本身不含特殊字符，
+                                    // 能正确处理 <img src="URL">、url("URL")、url(&quot;URL&quot;) 等所有位置
+                                    html = html.split(item.source).join(item.url);
+                                }
+                            });
+                        }
+                    } catch (e) {
+                        console.error('秀米抓图响应解析失败:', e, xhr.responseText);
+                    }
+                } else {
+                    console.error('秀米抓图请求失败, status=' + xhr.status);
+                }
+                done();
+            };
+            xhr.onerror = function () { done(); };
+
+            // 提交 source[]=url 格式
+            var body = srcs.map(function (s) {
+                return 'source[]=' + encodeURIComponent(s);
+            }).join('&');
+
+            try {
+                xhr.open('POST', url, true);
+                xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+                xhr.send(body);
+            } catch (e) {
+                console.error('秀米抓图发起失败:', e);
+                done();
+                return;
+            }
+
+            // 60秒超时保护：覆盖多图慢网络场景
+            setTimeout(done, 60000);
+        }, false);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,244 @@
+<include file="public@header" />
+</head>
+<body>
+<div class="wrap">
+	<div class="layui-row">
+		<div class="layui-col-xs12">
+			<div class="panel panel-default" style="margin-bottom: 10px;">
+				<div class="panel-body">
+					{:lang('WELCOME_USER',array('user_nickname' => empty($admin['user_nickname'])?$admin['user_login'] : $admin['user_nickname']))}登陆后台管理中心
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="layui-row layui-col-space15">
+		<div class="layui-col-xs12">
+
+			<!--<div class="layui-row layui-col-space15">
+				<div class="layui-col-xs2">
+					<a href="javascript:parent.openapp('/admin/member/index.html','用户管理','用户列表');">
+						<div class="panel panel-default" style="margin-bottom: 10px;">
+							<div class="panel-body data-count">
+								<div class="title">
+									<i class="fa fa-wechat" style="font-size: 30px; color: #FFC069;"></i>
+									<span>总用户</span>
+								</div>
+								<div class="count">{$user_count}</div>
+							</div>
+						</div>
+					</a>
+				</div>
+				<div class="layui-col-xs2">
+					<a href="javascript:parent.openapp('/admin/shop/index.html','社区代理','社区代理');">
+						<div class="panel panel-default" style="margin-bottom: 10px;">
+							<div class="panel-body data-count">
+								<div class="title">
+									<i class="fa fa-handshake-o" style="font-size: 30px; color: #69C0FF;"></i>
+									<span>社区代理</span>
+								</div>
+								<div class="count">{$shop_count}</div>
+							</div>
+						</div>
+					</a>
+				</div>
+				<div class="layui-col-xs2">
+					<a href="javascript:parent.openapp('/admin/order/index.html','订单管理','订单列表');">
+						<div class="panel panel-default" style="margin-bottom: 10px;">
+							<div class="panel-body data-count">
+								<div class="title">
+									<i class="fa fa-bars" style="font-size: 30px; color: #FF9C6E;"></i>
+									<span>今天营业额</span>
+								</div>
+								<div class="count">{$today_order_amount}</div>
+							</div>
+						</div>
+					</a>
+				</div>
+				<div class="layui-col-xs2">
+					<a href="javascript:parent.openapp('/admin/order/index.html','订单管理','订单列表');">
+						<div class="panel panel-default" style="margin-bottom: 10px;">
+							<div class="panel-body data-count">
+								<div class="title">
+									<i class="fa fa-server" style="font-size: 30px; color: #FF9C6E;"></i>
+									<span>本月营业额</span>
+								</div>
+								<div class="count">{$month_order_amount}</div>
+							</div>
+						</div>
+					</a>
+				</div>
+				<div class="layui-col-xs2">
+					<a href="javascript:parent.openapp('/admin/order/index.html','订单管理','订单列表');">
+						<div class="panel panel-default" style="margin-bottom: 10px;">
+							<div class="panel-body data-count">
+								<div class="title">
+									<i class="fa fa-money" style="font-size: 30px; color: #2D8CF0;"></i>
+									<span>总营业额</span>
+								</div>
+								<div class="count">{$order_total_amount}</div>
+							</div>
+						</div>
+					</a>
+				</div>
+				<div class="layui-col-xs2">
+					<a href="javascript:parent.openapp('/admin/withdraw/index.html','财务管理','提现申请');">
+						<div class="panel panel-default" style="margin-bottom: 10px;">
+							<div class="panel-body data-count">
+								<div class="title">
+									<i class="fa fa-group" style="font-size: 30px; color: #217dbb;"></i>
+									<span>提现申请</span>
+								</div>
+								<div class="count">{$withdraw_count}</div>
+							</div>
+						</div>
+					</a>
+				</div>
+			</div>-->
+
+			<!--<div class="layui-row layui-col-space15">
+				<div class="layui-col-xs4">
+					<div class="layui-row layui-col-space15">
+						<div class="layui-col-xs6">
+							<a href="javascript:parent.openapp('/admin/member/index.html?type=1','用户管理','会员管理');">
+								<div class="panel panel-default" style="margin-bottom: 0;">
+									<div class="panel-body text-center">
+										<i class="fa fa-users" style="font-size: 26px; color: #69C0FF;"></i>
+										<div class="margin-top-10">会员管理</div>
+									</div>
+								</div>
+							</a>
+						</div>
+						<div class="layui-col-xs6">
+							<a href="javascript:parent.openapp('/admin/order/index.html','订单管理','订单列表');">
+								<div class="panel panel-default" style="margin-bottom: 0;">
+									<div class="panel-body text-center" style="margin-bottom: 0;">
+										<i class="fa fa-cube" style="font-size: 26px; color: #5CDBD3;"></i>
+										<div class="margin-top-10">订单管理</div>
+									</div>
+								</div>
+							</a>
+						</div>
+					</div>
+				</div>
+				<div class="layui-col-xs4">
+					<div class="layui-row layui-col-space15">
+						<div class="layui-col-xs6">
+							<a href="javascript:parent.openapp('/admin/goods/index.html','商品管理','商品列表');">
+								<div class="panel panel-default" style="margin-bottom: 0;">
+									<div class="panel-body text-center">
+										<i class="fa fa-id-card" style="font-size: 26px; color: #B37FEB;"></i>
+										<div class="margin-top-10">商品管理</div>
+									</div>
+								</div>
+							</a>
+						</div>
+						<div class="layui-col-xs6">
+							<a href="javascript:parent.openapp('/admin/category/index.html','商品分类','商品分类');">
+								<div class="panel panel-default" style="margin-bottom: 0;">
+									<div class="panel-body text-center">
+										<i class="fa fa-shopping-cart" style="font-size: 26px; color: #FF9C6E;"></i>
+										<div class="margin-top-10">商品分类</div>
+									</div>
+								</div>
+							</a>
+						</div>
+					</div>
+				</div>
+				<div class="layui-col-xs4">
+					<div class="layui-row layui-col-space15">
+						<div class="layui-col-xs6">
+							<a href="javascript:parent.openapp('/admin/app_info/index.html','应用设置','应用设置');">
+								<div class="panel panel-default" style="margin-bottom: 0;">
+									<div class="panel-body text-center">
+										<i class="fa fa-cog" style="font-size: 26px; color: #95DE64;"></i>
+										<div class="margin-top-10">应用设置</div>
+									</div>
+								</div>
+							</a>
+						</div>
+						<div class="layui-col-xs6">
+							<a href="javascript:parent.openapp('/admin/user/index.html','管理员','管理员');">
+								<div class="panel panel-default" style="margin-bottom: 0;">
+									<div class="panel-body text-center">
+										<i class="fa fa-cogs" style="font-size: 26px; color: #FFC069;"></i>
+										<div class="margin-top-10">管理员</div>
+									</div>
+								</div>
+							</a>
+						</div>
+					</div>
+				</div>
+			</div>-->
+
+			<!--<div class="layui-row layui-col-space15">
+				<div class="layui-col-xs12 layui-col-sm9 layui-col-md9">
+					<div class="panel panel-default" style="margin-bottom: 20px;">
+						<div class="panel-body">
+							<div id="order" style="width: 100%;height:280px;"></div>
+						</div>
+					</div>
+					<div class="panel panel-default" style="margin-bottom: 20px;">
+						<div class="panel-body">
+							<div id="member" style="width: 100%; height:280px;"></div>
+						</div>
+					</div>
+				</div>
+				<div class="layui-col-xs12 layui-col-sm3 layui-col-md3">
+					<div class="panel panel-default service-section" style="margin-bottom: 0;">
+						<div class="panel-heading">
+							<div>
+								<i class="fa fa-user-circle" style="font-size: 16px; color: #1890FF;"></i>
+								<span>商品数据排行</span>
+							</div>
+							<span>商品销售数量</span>
+						</div>
+						<div class="panel-body">
+							<foreach name="goods_list" item="item" key="key">
+								<div class="list-cell">
+									<div style="display: flex;align-items: center;">
+										<if condition="$key == 0">
+											<div class="icon-box first">
+												<span>1</span>
+												<i class="fa fa-certificate"></i>
+											</div>
+											<elseif condition="$key == 1"/>
+											<div class="icon-box two">
+												<span>2</span>
+												<i class="fa fa-certificate"></i>
+											</div>
+											<elseif condition="$key == 2"/>
+											<div class="icon-box three">
+												<span>3</span>
+												<i class="fa fa-certificate"></i>
+											</div>
+											<else/>
+											<div style="font-weight: bold; margin: 0 6px;">{$key+1}</div>
+										</if>
+										<span style="margin-left: 5px;">{$item.goods_name}</span>
+									</div>
+									<div>{$item.sell_count}</div>
+								</div>
+							</foreach>
+						</div>
+					</div>
+				</div>
+			</div>-->
+		</div>
+	</div>
+</div>
+<script src="__STATIC__/js/admin.js"></script>
+<script src="__TMPL__/public/assets/simpleboot3/js/adminindex.js"></script>
+<script src="__TMPL__/public/assets/js/echarts.js"></script>
+<script src="__TMPL__/public/assets/simpleboot3/js/indexnum.js"></script>
+<hook name="admin_before_body_end" />
+<script type="text/javascript">
+	// //图表
+	// $(function () {
+	// 	//订单数据量趋势
+	// 	orderChart({$day_order_amount_count},{$day_order_count});
+	// 	//用户数据量趋势
+	// 	userChart({$day_user_count});
+	// })
+</script>
+</body>
+</html>

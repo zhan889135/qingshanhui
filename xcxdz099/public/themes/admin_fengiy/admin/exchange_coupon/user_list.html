@@ -1,0 +1,70 @@
+<include file="public@header"/>
+</head>
+<body>
+<div class="wrap js-check-wrap">
+    <ul class="nav nav-tabs">
+        <li><a href="{:url('ExchangeCoupon/index')}">兑换券</a></li>
+        <li><a href="{:url('ExchangeCoupon/send')}">发放兑换券</a></li>
+        <li class="active"><a>发放记录</a></li>
+    </ul>
+    <form class="form-inline margin-top-20" method="get" action="{:url('ExchangeCoupon/userList')}">
+        <input type="hidden" name="coupon_id" value="{$coupon_id|default=0}">
+        <div class="form-group">
+            <input class="form-control" type="text" name="keyword" value="{$keyword|default=''}" placeholder="ID/昵称/手机号">
+        </div>
+        <div class="form-group">
+            <select class="form-control" name="status">
+                <option value="">全部状态</option>
+                <option value="0" <if condition="$status === '0'">selected</if>>未使用</option>
+                <option value="1" <if condition="$status === '1'">selected</if>>已兑换</option>
+                <option value="2" <if condition="$status === '2'">selected</if>>已转赠</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">筛选</button>
+        <a class="btn btn-default" href="{:url('ExchangeCoupon/userList',array('coupon_id'=>$coupon_id))}">重置</a>
+    </form>
+    <table class="table table-hover table-bordered margin-top-20">
+        <thead>
+        <tr>
+            <th width="50">ID</th>
+            <th>券名称</th>
+            <th width="80">兑换范围</th>
+            <th>兑换对象</th>
+            <th>持有人</th>
+            <th width="120">来源</th>
+            <th width="80">状态</th>
+            <th>兑换订单号</th>
+            <th width="140">发放时间</th>
+            <th width="140">兑换时间</th>
+            <th width="120">有效期至</th>
+        </tr>
+        </thead>
+        <tbody>
+        <foreach name="list" item="vo">
+            <tr>
+                <td>{$vo.id}</td>
+                <td>{$vo.name}</td>
+                <td>{$vo.type_desc}</td>
+                <td>{$vo.target_name}</td>
+                <td>{$vo.nickname|default='—'}<br><span style="color:#999;">{$vo.phone|default=''}</span></td>
+                <td>
+                    <if condition="0 < $vo['from_user_id']">
+                        分销员转赠：{$vo.from_nickname|default=''}({$vo.from_user_id})
+                    <else/>
+                        平台发放
+                    </if>
+                </td>
+                <td>{$vo.status_desc}</td>
+                <td>{$vo.order_num|default='—'}</td>
+                <td>{$vo.create_time|date='Y-m-d H:i'}</td>
+                <td><if condition="0 < $vo['use_time']">{$vo.use_time|date='Y-m-d H:i'}<else/>—</if></td>
+                <td>{$vo.end_time}</td>
+            </tr>
+        </foreach>
+        </tbody>
+    </table>
+    <div class="pagination">{$page}</div>
+</div>
+<script src="__STATIC__/js/admin.js"></script>
+</body>
+</html>

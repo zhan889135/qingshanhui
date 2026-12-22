@@ -1,0 +1,655 @@
+<include file="public@header"/>
+<style>
+    /* 移除number输入框的默认样式 */
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    input[type="number"] {
+        -moz-appearance: textfield;
+        outline: none;
+        box-shadow: none;
+    }
+    input[type="number"]:focus {
+        border-color: #1E9FFF;
+        box-shadow: none;
+    }
+    .unit-box {
+        display: inline-flex;
+        align-items: center;
+        margin-right: 10px;
+        margin-bottom: 5px;
+    }
+    .unit-box .form-control {
+        width: 80px;
+        border-radius: 4px 0 0 4px;
+    }
+    .unit-box .unit {
+        height: 34px;
+        line-height: 34px;
+        background: #eee;
+        border: 1px solid #ddd;
+        border-left: 0;
+        border-radius: 0 4px 4px 0;
+        padding: 0 8px;
+    }
+    .freight-section {
+        /*margin-top: 15px;
+        padding: 15px;*/
+        background: #f9f9f9;
+        border-radius: 4px;
+    }
+    .freight-section .tip {
+        color: #999;
+        margin-bottom: 10px;
+    }
+    .city-row {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+        padding: 10px;
+        background: #fff;
+        border: 1px solid #e5e5e5;
+        border-radius: 4px;
+    }
+    .city-row .city-name {
+        flex: 1;
+        min-width: 200px;
+        padding: 0 10px;
+        color: #333;
+    }
+    .city-row .city-name.empty {
+        color: #999;
+    }
+    .city-row input {
+        width: 70px;
+        margin: 0 5px;
+    }
+    .city-row .btn-select-city {
+        margin-right: 10px;
+    }
+    .add-city-btn {
+        color: #1E9FFF;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+    }
+    .add-city-btn:hover {
+        color: #40a9ff;
+    }
+    .add-city-btn i {
+        margin-right: 5px;
+        font-size: 16px;
+    }
+
+    /* 城市选择弹窗样式 */
+    .city-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: 99999;
+    }
+    .city-modal.show {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .city-modal-content {
+        background: #fff;
+        width: 700px;
+        max-height: 80vh;
+        border-radius: 4px;
+        display: flex;
+        flex-direction: column;
+    }
+    .city-modal-header {
+        padding: 15px 20px;
+        border-bottom: 1px solid #e5e5e5;
+        font-size: 16px;
+        font-weight: bold;
+    }
+    .city-modal-body {
+        padding: 15px 20px;
+        flex: 1;
+        overflow-y: auto;
+    }
+    .city-modal-footer {
+        padding: 15px 20px;
+        border-top: 1px solid #e5e5e5;
+        text-align: right;
+    }
+    .selected-city-list {
+        display: flex;
+        flex-wrap: wrap;
+        margin-bottom: 15px;
+        min-height: 30px;
+    }
+    .selected-city-item {
+        display: inline-flex;
+        align-items: center;
+        background: #5297cc;
+        color: #fff;
+        padding: 4px 10px;
+        border-radius: 15px;
+        margin-right: 10px;
+        margin-bottom: 10px;
+        font-size: 12px;
+    }
+    .selected-city-item .close {
+        margin-left: 5px;
+        cursor: pointer;
+    }
+    .selected-city-item .close:hover {
+        color: #b9d8f7;
+    }
+    .province-tabs {
+        margin-bottom: 15px;
+    }
+    .province-tabs .tab-item {
+        display: inline-block;
+        padding: 5px 15px;
+        border: 1px solid #ddd;
+        border-radius: 3px 3px 0 0;
+        margin-right: -1px;
+        cursor: pointer;
+        background: #f5f5f5;
+    }
+    .province-tabs .tab-item.active {
+        background: #fff;
+        border-bottom-color: #fff;
+        position: relative;
+        z-index: 1;
+    }
+    .city-list-container {
+        border: 1px solid #e5e5e5;
+        background: #fcfcfc;
+        padding: 15px;
+        border-radius: 3px;
+    }
+    .city-list-container .province-item {
+        display: inline-block;
+        padding: 6px 12px;
+        margin: 3px;
+        cursor: pointer;
+        border-radius: 3px;
+    }
+    .city-list-container .province-item:hover {
+        background: #d5e9f2;
+    }
+    .city-list-container .province-item.selected {
+        background: #5297cc;
+        color: #fff;
+    }
+    .city-list-container .province-item.disabled {
+        color: #ccc;
+        cursor: not-allowed;
+    }
+</style>
+</head>
+<body>
+<div class="wrap js-check-wrap">
+
+    <ul class="nav nav-tabs">
+        <notempty name="data.id">
+            <li class="active"><a href="">编辑运费模板</a></li>
+        <else />
+            <li><a href="{:url('index')}">运费模板列表</a></li>
+            <li class="active"><a href="{:url('post')}">添加运费模板</a></li>
+        </notempty>
+    </ul>
+
+    <form method="post" class="form-horizontal js-ajax-form margin-top-20 layui-form" action="{:url('post')}">
+        <!-- 基本信息 -->
+        <div class="form-group">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>模板名称:</label>
+            <div class="col-md-6 col-sm-10">
+                <input type="text" class="form-control" name="name" value="{$data.name|default=''}" placeholder="请输入模板名称" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>运送方式:</label>
+            <div class="col-md-6 col-sm-10">
+                <input type="radio" name="transport" value="1" title="快递" <if condition="!isset($data['transport']) || $data['transport'] == 1">checked</if>>
+                <input type="radio" name="transport" value="2" title="物流" <if condition="isset($data['transport']) && $data['transport'] == 2">checked</if>>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>是否包邮:</label>
+            <div class="col-md-6 col-sm-10">
+                <input type="radio" name="is_free" value="1" title="卖家承担运费" <if condition="!isset($data['is_free']) || $data['is_free'] == 1">checked</if> lay-filter="is_free">
+                <input type="radio" name="is_free" value="2" title="自定义运费" <if condition="isset($data['is_free']) && $data['is_free'] == 2">checked</if> lay-filter="is_free">
+            </div>
+        </div>
+
+        <!-- 自定义运费设置 -->
+        <div id="freight-setting" style="<if condition='!isset($data.is_free) || $data.is_free == 1'>display:none;</if>">
+            <div class="form-group">
+                <label class="col-sm-2 control-label">运费设置:</label>
+                <div class="col-md-9 col-sm-10">
+                    <div class="tip">除指定运费地区和不可配送地区外，其余地区运费采用以下设置</div>
+                    <div style="display: flex; align-items: center; flex-wrap: wrap;">
+                        <span>默认运费：</span>
+                        <div class="unit-box">
+                            <input type="number" class="form-control" name="first_number" value="{$data.first_number|default=1}">
+                            <span class="unit">件</span>
+                        </div>
+                        <span>内，</span>
+                        <div class="unit-box">
+                            <input type="number" class="form-control" name="first_price" value="{$data.first_price|default=0}">
+                            <span class="unit">元</span>
+                        </div>
+
+                        <span>，每增加</span>
+                        <div class="unit-box">
+                            <input type="number" class="form-control" name="continue_number" value="{$data.continue_number|default=1}">
+                            <span class="unit">件</span>
+                        </div>
+                        <span>，增加运费</span>
+                        <div class="unit-box">
+                            <input type="number" class="form-control" name="continue_price" value="{$data.continue_price|default=0}">
+                            <span class="unit">元</span>
+                        </div>
+                    </div>
+
+                    <!-- 指定地区运费设置 -->
+                    <div class="freight-section">
+                        <div style="margin-bottom: 10px; font-weight: bold;">为指定地区城市设置运费</div>
+                        <div id="city-list">
+                            <!-- 已有数据 -->
+                            <notempty name="data.cityData">
+                                <foreach name="data.cityData" item="city" key="k">
+                                    <div class="city-row">
+                                        <button type="button" class="btn btn-sm btn-default btn-select-city" onclick="openCityModal('city', {$k})">选择地区</button>
+                                        <input type="hidden" name="city_codes[{$k}]" value="{$city.code}">
+                                        <input type="hidden" name="city_names[{$k}]" value="{$city.city}">
+                                        <span class="city-name <if condition='empty($city.city)'>empty</if>">{$city.city|default='未添加地区'}</span>
+                                        <span style="margin-left: 10px;">首件:</span>
+                                        <input type="number" class="form-control" name="city_first_number[{$k}]" value="{$city.first_number|default=1}">
+                                        <span>首费:</span>
+                                        <input type="number" class="form-control" name="city_first_price[{$k}]" value="{$city.first_price|default=0}">
+                                        <span>续件:</span>
+                                        <input type="number" class="form-control" name="city_continue_number[{$k}]" value="{$city.continue_number|default=1}">
+                                        <span>续费:</span>
+                                        <input type="number" class="form-control" name="city_continue_price[{$k}]" value="{$city.continue_price|default=0}">
+                                        <button type="button" class="btn btn-sm btn-danger" onclick="removeCityRow(this)" style="margin-left: 10px;">删除</button>
+                                    </div>
+                                </foreach>
+                            </notempty>
+                        </div>
+                        <div class="add-city-btn" onclick="addCityRow()">
+                            <i>+</i> 添加指定地区运费
+                        </div>
+                    </div>
+
+                    <!-- 不可配送区域 -->
+                    <div class="freight-section">
+                        <div style="margin-bottom: 10px; font-weight: bold;">不可配送区域</div>
+                        <div class="city-row" id="no-city-row">
+                            <button type="button" class="btn btn-sm btn-default btn-select-city" onclick="openCityModal('noCity', 0)">选择地区</button>
+                            <php>
+                                $no_city_code = isset($data['noCityData'][0]['code']) ? $data['noCityData'][0]['code'] : '';
+                                $no_city_name = isset($data['noCityData'][0]['city']) ? $data['noCityData'][0]['city'] : '';
+                                $no_city_empty = empty($no_city_name) ? 'empty' : '';
+                            </php>
+                            <input type="hidden" name="no_city_codes[0]" value="{$no_city_code}">
+                            <input type="hidden" name="no_city_names[0]" value="{$no_city_name}">
+                            <span class="city-name {$no_city_empty}">{$no_city_name|default='未添加地区'}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-offset-2 col-sm-10" style="margin-top: 20px;">
+            <input type="hidden" value="{$data.id|default=''}" name="id">
+            <notempty name="data.id">
+                <button type="submit" class="btn btn-primary js-ajax-submit">{:lang("SAVE")}</button>
+            <else />
+                <button type="submit" class="btn btn-primary js-ajax-submit">{:lang("ADD")}</button>
+                <a class="btn btn-default" href="{:url('index')}">{:lang('BACK')}</a>
+            </notempty>
+        </div>
+    </form>
+
+</div>
+
+<!-- 城市选择弹窗 -->
+<div class="city-modal" id="cityModal">
+    <div class="city-modal-content">
+        <div class="city-modal-header">选择城市信息</div>
+        <div class="city-modal-body">
+            <div class="selected-city-list" id="selectedCityList"></div>
+            <div class="province-tabs" id="provinceTabs"></div>
+            <div class="city-list-container" id="cityListContainer"></div>
+        </div>
+        <div class="city-modal-footer">
+            <button type="button" class="btn btn-default" onclick="closeCityModal()">取消</button>
+            <button type="button" class="btn btn-primary" onclick="confirmCitySelect()">确定</button>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript" src="__STATIC__/js/admin.js"></script>
+<script>
+    <php>
+        $cityDataCount = isset($data['cityData']) ? count($data['cityData']) : 0;
+    </php>
+    var cityIndex = {$cityDataCount}; // 用于生成新行的索引
+    var currentModalType = ''; // 当前选择的类型: city 或 noCity
+    var currentModalIndex = 0; // 当前选择的行索引
+    var selectedCities = []; // 已选择的城市列表
+    var allProvinces = []; // 所有省份列表
+    var currentProvinceId = 0; // 当前选中的省份ID
+
+    layui.use(['layer', 'form'], function(){
+        var form = layui.form;
+
+        // 是否包邮切换
+        form.on('radio(is_free)', function(data){
+            if(data.value == '1'){
+                $('#freight-setting').hide();
+            }else{
+                $('#freight-setting').show();
+            }
+        });
+    });
+
+    // 添加指定地区运费行
+    function addCityRow(){
+        var html = '<div class="city-row">' +
+            '<button type="button" class="btn btn-sm btn-default btn-select-city" onclick="openCityModal(\'city\', ' + cityIndex + ')">选择地区</button>' +
+            '<input type="hidden" name="city_codes[' + cityIndex + ']" value="">' +
+            '<input type="hidden" name="city_names[' + cityIndex + ']" value="">' +
+            '<span class="city-name empty">未添加地区</span>' +
+            '<span style="margin-left: 10px;">首件:</span>' +
+            '<input type="number" class="form-control" name="city_first_number[' + cityIndex + ']" value="1">' +
+            '<span>首费:</span>' +
+            '<input type="number" class="form-control" name="city_first_price[' + cityIndex + ']" value="0">' +
+            '<span>续件:</span>' +
+            '<input type="number" class="form-control" name="city_continue_number[' + cityIndex + ']" value="1">' +
+            '<span>续费:</span>' +
+            '<input type="number" class="form-control" name="city_continue_price[' + cityIndex + ']" value="0">' +
+            '<button type="button" class="btn btn-sm btn-danger" onclick="removeCityRow(this)" style="margin-left: 10px;">删除</button>' +
+            '</div>';
+        $('#city-list').append(html);
+        cityIndex++;
+    }
+
+    // 删除指定地区运费行
+    function removeCityRow(btn){
+        $(btn).closest('.city-row').remove();
+    }
+
+    // 打开城市选择弹窗
+    function openCityModal(type, index){
+        currentModalType = type;
+        currentModalIndex = index;
+
+        // 初始化已选城市
+        if(type == 'city'){
+            var row = $('#city-list .city-row').eq(index);
+            var codes = row.find('input[name="city_codes[' + index + ']"]').val();
+            var names = row.find('input[name="city_names[' + index + ']"]').val();
+        }else{
+            var codes = $('input[name="no_city_codes[0]"]').val();
+            var names = $('input[name="no_city_names[0]"]').val();
+        }
+
+        selectedCities = [];
+        if(codes && names){
+            var codeArr = codes.split(',');
+            var nameArr = names.split(',');
+            for(var i = 0; i < codeArr.length; i++){
+                if(codeArr[i] && nameArr[i]){
+                    selectedCities.push({
+                        code: codeArr[i],
+                        name: nameArr[i]
+                    });
+                }
+            }
+        }
+
+        renderSelectedCities();
+        loadProvinces();
+        $('#cityModal').addClass('show');
+    }
+
+    // 关闭城市选择弹窗
+    function closeCityModal(){
+        $('#cityModal').removeClass('show');
+    }
+
+    // 加载所有省份
+    function loadProvinces(){
+        $.ajax({
+            url: '{:url("getJsonAreaList")}',
+            type: 'POST',
+            data: {pid: 0},
+            dataType: 'json',
+            success: function(res){
+                if(res.code == 1){
+                    allProvinces = [];
+                    for(var i = 0; i < res.data.length; i++){
+                        allProvinces.push({
+                            value: res.data[i].code,
+                            label: res.data[i].name
+                        });
+                    }
+                    renderProvinceTabs();
+                    renderAllProvinces();
+                }
+            }
+        });
+    }
+
+    // 渲染省份标签
+    function renderProvinceTabs(){
+        var html = '<span class="tab-item active" onclick="loadCitiesByProvince(0)">全部</span>';
+        for(var i = 0; i < allProvinces.length; i++){
+            html += '<span class="tab-item" onclick="loadCitiesByProvince(\'' + allProvinces[i].value + '\')">' + allProvinces[i].label + '</span>';
+        }
+        $('#provinceTabs').html(html);
+    }
+
+    // 根据省份加载城市
+    function loadCitiesByProvince(provinceCode){
+        // 更新标签选中状态
+        $('#provinceTabs .tab-item').removeClass('active');
+        if(provinceCode == 0){
+            $('#provinceTabs .tab-item').eq(0).addClass('active');
+        }else{
+            $('#provinceTabs .tab-item').each(function(){
+                if($(this).text() == getProvinceNameByCode(provinceCode)){
+                    $(this).addClass('active');
+                }
+            });
+        }
+
+        currentProvinceId = provinceCode;
+
+        if(provinceCode == 0){
+            // 显示所有省份
+            renderAllProvinces();
+        }else{
+            // 显示该省份下的城市
+            $.ajax({
+                url: '{:url("getJsonAreaList")}',
+                type: 'POST',
+                data: {pid: provinceCode},
+                dataType: 'json',
+                success: function(res){
+                    if(res.code == 1){
+                        var cities = [];
+                        for(var i = 0; i < res.data.length; i++){
+                            cities.push({
+                                value: res.data[i].code,
+                                label: res.data[i].name
+                            });
+                        }
+                        renderCityList(cities);
+                    }
+                }
+            });
+        }
+    }
+
+    // 显示所有省份
+    function renderAllProvinces(){
+        var html = '';
+        for(var i = 0; i < allProvinces.length; i++){
+            var province = allProvinces[i];
+            var isSelected = isCitySelected(province.value);
+            var selectedCount = getSelectedCountByProvince(province.value);
+
+            html += '<span class="province-item ' + (isSelected ? 'selected' : '') + '" onclick="selectProvince(\'' + province.value + '\', \'' + province.label + '\', this)">' +
+                province.label +
+                (selectedCount > 0 ? '<span class="num" style="background:#5297cc;padding:2px 5px;font-size:12px;color:#fff;margin-left:4px;border-radius:3px;">' + selectedCount + '</span>' : '') +
+                '</span>';
+        }
+        $('#cityListContainer').html(html);
+    }
+
+    // 显示城市列表
+    function renderCityList(cities){
+        var html = '';
+        for(var i = 0; i < cities.length; i++){
+            var city = cities[i];
+            var isSelected = isCitySelected(city.value);
+            html += '<span class="province-item ' + (isSelected ? 'selected' : '') + '" onclick="selectCity(\'' + city.value + '\', \'' + city.label + '\', this)">' + city.label + '</span>';
+        }
+        $('#cityListContainer').html(html);
+    }
+
+    // 选择省份
+    function selectProvince(code, name, el){
+        if(isCitySelected(code)){
+            // 已选中，取消选中
+            removeCity(code);
+        }else{
+            // 未选中，添加选中
+            addCity(code, name);
+        }
+        $(el).toggleClass('selected');
+        renderSelectedCities();
+    }
+
+    // 选择城市
+    function selectCity(code, name, el){
+        if(isCitySelected(code)){
+            removeCity(code);
+            $(el).removeClass('selected');
+        }else{
+            addCity(code, name);
+            $(el).addClass('selected');
+        }
+        renderSelectedCities();
+    }
+ 
+    // 添加城市
+    function addCity(code, name){
+        if(!isCitySelected(code)){
+            selectedCities.push({code: code, name: name});
+        }
+    }
+
+    // 移除城市
+    function removeCity(code){
+        selectedCities = selectedCities.filter(function(item){
+            return item.code != code;
+        });
+    }
+
+    // 检查城市是否已选中
+    function isCitySelected(code){
+        return selectedCities.some(function(item){
+            return item.code == code;
+        });
+    }
+
+    // 获取省份下已选城市数量
+    function getSelectedCountByProvince(provinceCode){
+        // 这里简化处理，返回已选中该省份的数量
+        return selectedCities.filter(function(item){
+            return item.code == provinceCode;
+        }).length;
+    }
+
+    // 根据code获取省份名称
+    function getProvinceNameByCode(code){
+        for(var i = 0; i < allProvinces.length; i++){
+            if(allProvinces[i].value == code){
+                return allProvinces[i].label;
+            }
+        }
+        return '';
+    }
+
+    // 渲染已选城市
+    function renderSelectedCities(){
+        var html = '';
+        for(var i = 0; i < selectedCities.length; i++){
+            html += '<span class="selected-city-item">' +
+                selectedCities[i].name +
+                '<span class="close" onclick="removeSelectedCity(' + i + ')">&times;</span>' +
+                '</span>';
+        }
+        $('#selectedCityList').html(html);
+    }
+
+    // 移除已选城市
+    function removeSelectedCity(index){
+        selectedCities.splice(index, 1);
+        renderSelectedCities();
+        // 刷新城市列表选中状态
+        if(currentProvinceId == 0){
+            renderAllProvinces();
+        }else{
+            loadCitiesByProvince(currentProvinceId);
+        }
+    }
+
+    // 确认城市选择
+    function confirmCitySelect(){
+        var codes = [];
+        var names = [];
+        for(var i = 0; i < selectedCities.length; i++){
+            codes.push(selectedCities[i].code);
+            names.push(selectedCities[i].name);
+        }
+
+        var codeStr = codes.join(',');
+        var nameStr = names.join(',');
+
+        if(currentModalType == 'city'){
+            var row = $('#city-list .city-row').eq(currentModalIndex);
+            row.find('input[name="city_codes[' + currentModalIndex + ']"]').val(codeStr);
+            row.find('input[name="city_names[' + currentModalIndex + ']"]').val(nameStr);
+            var citySpan = row.find('.city-name');
+            if(nameStr){
+                citySpan.text(nameStr).removeClass('empty');
+            }else{
+                citySpan.text('未添加地区').addClass('empty');
+            }
+        }else{
+            $('input[name="no_city_codes[0]"]').val(codeStr);
+            $('input[name="no_city_names[0]"]').val(nameStr);
+            var noCitySpan = $('#no-city-row .city-name');
+            if(nameStr){
+                noCitySpan.text(nameStr).removeClass('empty');
+            }else{
+                noCitySpan.text('未添加地区').addClass('empty');
+            }
+        }
+
+        closeCityModal();
+    }
+</script>
+</body>
+</html>

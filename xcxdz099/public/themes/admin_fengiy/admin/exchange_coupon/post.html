@@ -1,0 +1,113 @@
+<include file="public@header"/>
+</head>
+<body>
+<div class="wrap">
+    <ul class="nav nav-tabs">
+        <li><a href="{:url('ExchangeCoupon/index')}">兑换券</a></li>
+        <li class="active"><a><if condition="empty($info)">添加<else/>编辑</if>兑换券</a></li>
+    </ul>
+    <form method="post" class="form-horizontal js-ajax-form margin-top-20" action="{:url('ExchangeCoupon/post')}">
+        <input type="hidden" name="id" value="{$info.id|default=0}">
+        <div class="form-group">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>券名称</label>
+            <div class="col-md-6 col-sm-10">
+                <input type="text" class="form-control" name="name" value="{$info.name|default=''}" placeholder="如：招牌海参兑换券" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>兑换范围</label>
+            <div class="col-md-6 col-sm-10">
+                <label class="radio-inline"><input type="radio" name="type" value="1" class="js-type" <if condition="($info.type ?? 1) == 1">checked</if>> 商品</label>
+                <label class="radio-inline"><input type="radio" name="type" value="2" class="js-type" <if condition="($info.type ?? 1) == 2">checked</if>> 服务</label>
+                <label class="radio-inline"><input type="radio" name="type" value="3" class="js-type" <if condition="($info.type ?? 1) == 3">checked</if>> 活动</label>
+                <span class="field-desc">一张券只能兑换一个指定对象，兑换后不可取消、不可退款</span>
+            </div>
+        </div>
+        <div class="form-group js-target" data-type="1">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>兑换商品</label>
+            <div class="col-md-6 col-sm-10">
+                <select class="form-control" name="target_id">
+                    <option value="0">请选择商品</option>
+                    <foreach name="goods_list" item="vo">
+                        <option value="{$vo.id}" <if condition="($info.target_id ?? 0) == $vo.id and ($info.type ?? 1) == 1">selected</if>>[{$vo.id}] {$vo.name}</option>
+                    </foreach>
+                </select>
+            </div>
+        </div>
+        <div class="form-group js-target" data-type="2">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>兑换服务</label>
+            <div class="col-md-6 col-sm-10">
+                <select class="form-control" name="target_id">
+                    <option value="0">请选择服务</option>
+                    <foreach name="service_list" item="vo">
+                        <option value="{$vo.id}" <if condition="($info.target_id ?? 0) == $vo.id and ($info.type ?? 1) == 2">selected</if>>[{$vo.id}] {$vo.name}</option>
+                    </foreach>
+                </select>
+            </div>
+        </div>
+        <div class="form-group js-target" data-type="3">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>兑换活动</label>
+            <div class="col-md-6 col-sm-10">
+                <select class="form-control" name="target_id">
+                    <option value="0">请选择活动</option>
+                    <foreach name="activity_list" item="vo">
+                        <option value="{$vo.id}" <if condition="($info.target_id ?? 0) == $vo.id and ($info.type ?? 1) == 3">selected</if>>[{$vo.id}] {$vo.name}</option>
+                    </foreach>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>兑换有效期</label>
+            <div class="col-md-6 col-sm-10">
+                <div style="display: flex; align-items: center;">
+                    <input type="text" class="form-control js-date" name="start_time" value="{$info.start_time|default=''}" autocomplete="off" style="width: 160px;" placeholder="开始日期">
+                    <span style="margin: 0 10px;">至</span>
+                    <input type="text" class="form-control js-date" name="end_time" value="{$info.end_time|default=''}" autocomplete="off" style="width: 160px;" placeholder="结束日期" required>
+                </div>
+                <span class="field-desc">用户只能在该时间段内兑换，过期后券不可用</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label">状态</label>
+            <div class="col-md-6 col-sm-10">
+                <select class="form-control" name="status">
+                    <option value="1" <if condition="($info.status ?? 1) == 1">selected</if>>启用</option>
+                    <option value="0" <if condition="($info.status ?? 1) == 0">selected</if>>停用</option>
+                </select>
+                <span class="field-desc">停用后已发放的券也不能再兑换</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-2 control-label">备注</label>
+            <div class="col-md-6 col-sm-10">
+                <textarea class="form-control" name="remark" rows="2">{$info.remark|default=''}</textarea>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="col-sm-offset-2 col-sm-10">
+                <button type="submit" class="btn btn-primary js-ajax-submit">{:lang('SAVE')}</button>
+            </div>
+        </div>
+    </form>
+</div>
+<script src="__STATIC__/js/admin.js"></script>
+<script>
+    $(function () {
+        function switchType(type) {
+            $('.js-target').each(function () {
+                var $group = $(this);
+                var isActive = $group.data('type') == type;
+                $group.toggle(isActive);
+                // 只提交当前类型的下拉，避免 target_id 重复提交
+                $group.find('select').prop('disabled', !isActive);
+            });
+        }
+
+        switchType($('.js-type:checked').val() || 1);
+        $('.js-type').on('change', function () {
+            switchType($(this).val());
+        });
+    });
+</script>
+</body>
+</html>

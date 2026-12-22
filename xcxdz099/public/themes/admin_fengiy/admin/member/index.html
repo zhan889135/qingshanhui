@@ -1,0 +1,188 @@
+<include file="public@header"/>
+</head>
+<body>
+<div class="wrap js-check-wrap">
+    <form class="well form-inline margin-top-20" method="get" action="{:url('Member/index')}">
+        关键词搜索:
+        <input class="form-control" type="text" name="keyword" style="width: 260px;" value="{:input('request.keyword')}" placeholder="关键词">
+        <input type="hidden" name="first_leader" value="{$first_leader}"/>
+        <input type="submit" class="btn btn-primary" value="搜索"/>
+        <a class="btn btn-danger" href="{:url('Member/index',['first_leader'=>$first_leader])}">清空</a>
+    </form>
+    <table class="table table-hover table-bordered table-list">
+        <thead>
+        <tr>
+            <th width="70">用户ID</th>
+            <th width="100">编号</th>
+            <th width="50">头像</th>
+            <th>昵称</th>
+            <th>手机号</th>
+            <th>姓名</th>
+            <!--<th>余额</th>
+            <th>佣金(可提现)</th>-->
+            <th>积分</th>
+            <th width="140">推荐人|ID</th>
+            <th width="80">分销员</th>
+            <th width="80">核销员</th>
+            <th width="140">创建时间</th>
+            <if condition="empty($first_leader)">
+                <th width="220">{:lang('ACTIONS')}</th>
+            </if>
+        </tr>
+        </thead>
+        <tbody>
+        <foreach name="list" item="vo">
+            <tr>
+                <td>{$vo.id}</td>
+                <td>{$vo.sn}</td>
+                <td>
+                    <a href="javascript:imagePreviewDialog('{:cmf_get_image_preview_url($vo.avatar)}');">
+                        <img class="img-circle" src="{:cmf_get_image_preview_url($vo.avatar)}" width="30">
+                    </a>
+                </td>
+                <td>{$vo.nickname}</td>
+                <td>{$vo.phone}</td>
+                <td>{$vo.real_name}</td>
+                <!--<td>{$vo.user_money}</td>
+                <td>{$vo.user_earnings}</td>-->
+                <td>{$vo.user_integral}</td>
+                <td>{$vo.first_leader_info.nickname|default='-'}|{$vo.first_leader}</td>
+                <td>
+                    <div class="layui-form">
+                        <input type="checkbox" lay-skin="switch" lay-text="是|否" lay-filter="is_distribution" value="{$vo.id}" <if condition="$vo.is_distribution == 1">checked</if>>
+                    </div>
+                </td>
+                <td>
+                    <div class="layui-form">
+                        <input type="checkbox" lay-skin="switch" lay-text="是|否" lay-filter="is_verify" value="{$vo.id}" <if condition="$vo.is_verify == 1">checked</if>>
+                    </div>
+                </td>
+                <td>{$vo.create_time|date="Y-m-d H:i"}</td>
+                <if condition="empty($first_leader)">
+                    <td>
+                        <!--<a class="btn btn-xs btn-success" onclick="account_change({$vo.id}, 1);">余额</a>
+                        <a class="btn btn-xs btn-info" onclick="account_change({$vo.id}, 2);">佣金</a>-->
+                        <a class="btn btn-xs btn-warning" onclick="account_change({$vo.id}, 3);">积分</a>
+                        <a class="btn btn-xs btn-success" onclick="first_leader({$vo.id}, {$vo.first_leader});">修改上级</a>
+                        <if condition="$vo.is_distribution == 1">
+                            <a class="btn btn-xs btn-info" href="javascript:parent.openIframeLayer('{:url('Member/index',array('first_leader'=>$vo['id']))}','下级列表',{area:['1000px','800px']});">下级列表</a>
+                        </if>
+                        <a class="btn btn-xs btn-danger js-ajax-delete" href="{:url('Member/delete',array('id'=>$vo['id']))}">{:lang('DELETE')}</a>
+                    </td>
+                </if>
+            </tr>
+        </foreach>
+        </tbody>
+    </table>
+    <div class="pagination">{$page}</div>
+</div>
+<script src="__STATIC__/js/admin.js"></script>
+<script>
+    layui.use(function () {
+        var layer = layui.layer, form = layui.form;
+
+        form.on('switch(is_verify)', function (data) {
+            setStatus(data.value, 'is_verify', this.checked ? 1 : 0)
+        });
+
+        form.on('switch(is_distribution)', function (data) {
+            setStatus(data.value, 'is_distribution', this.checked ? 1 : 0)
+        });
+
+        function setStatus(id, field, value) {
+            $.ajax({
+                url: '/admin/member/set',
+                type: "POST",
+                data: {id: id, field: field, value: value},
+                success: function (res) {
+                    if (res.code === 1) {
+                        layer.msg(res.msg, {icon: 1});
+                    } else {
+                        layer.msg(res.msg, {icon: 7});
+                    }
+                }
+            });
+        }
+    });
+
+    function account_change(id, account_type) {
+        var but = true;
+
+        openIframeLayer(`{:url('member/account_change')}?id=${id}&account_type=${account_type}`, '操作账户', {
+            area: ['600px', '400px'],
+            btn: ['确定', '取消'],
+            yes: function (index, layero) {
+
+                var iframeWin = window[layero.find('iframe')[0]['name']];
+                var str = iframeWin.confirm();
+                var data = str['data'];
+
+                if (!str.data.type) {
+                    layer.msg('请选择类型');
+                    return;
+                }
+
+                if (!str.data.num) {
+                    layer.msg('请填写变更数');
+                    return;
+                }
+                if (but) {
+                    but = false;
+                    $.ajax({
+                        type: "POST",
+                        url: "account_change",
+                        data: data,
+                        success: function (data) {
+                            layui.layer.msg(data.msg);
+
+                            setTimeout(() => {
+                                layer.close(index);
+                                reloadPage(window);
+                            }, 1500)
+                        },
+                        error: function (data) {
+                            layer.msg(data.msg, {time: 1000});
+                        }
+                    })
+                }
+            }
+        });
+    }
+
+    function first_leader(id, first_leader) {
+        var but = true;
+
+        openIframeLayer(`{:url('member/first_leader')}?id=${id}&first_leader=${first_leader}`, '修改上级', {
+            area: ['600px', '400px'],
+            btn: ['确定', '取消'],
+            yes: function (index, layero) {
+
+                var iframeWin = window[layero.find('iframe')[0]['name']];
+                var str = iframeWin.confirm();
+                var data = str['data'];
+
+                if (but) {
+                    but = false;
+                    $.ajax({
+                        type: "POST",
+                        url: "first_leader",
+                        data: data,
+                        success: function (data) {
+                            layui.layer.msg(data.msg);
+
+                            setTimeout(() => {
+                                layer.close(index);
+                                reloadPage(window);
+                            }, 1500)
+                        },
+                        error: function (data) {
+                            layer.msg(data.msg, {time: 1000});
+                        }
+                    })
+                }
+            }
+        });
+    }
+</script>
+</body>
+</html>

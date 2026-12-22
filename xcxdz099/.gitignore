@@ -1,0 +1,28 @@
+.buildpath
+.DS_Store
+.project
+.settings
+.vscode
+.idea
+.git
+/build
+/public/assets/dist
+/node_modules
+Vagrantfile
+.vagrant
+*.log
+.env
+
+# 运行时目录
+data/
+!data/.gitignore
+
+# PHP CS Fixer / PHPStan 缓存
+.php_cs.cache
+.php_cs.php
+phpstan.neon
+.phpstan.result.cache
+
+# 开发环境
+.PhpStorm.*
+/private/certificates/

@@ -1,0 +1,302 @@
+<include file="public@header" />
+<link href="__TMPL__/public/assets/css/style.css" rel="stylesheet">
+</head>
+
+<body>
+	<div class="wrap js-check-wrap">
+		<ul class="nav nav-tabs">
+			<li><a href="{:url('Freight/index')}">模板列表</a></li>
+			<empty name="freight_id">
+				<li class="active"><a>添加</a></li>
+			<else />
+				<li class="active"><a>编辑</a></li>
+			</empty>
+		</ul>
+		<form method="post" class="layui-form form-horizontal js-ajax-form margin-top-20">
+			<fieldset>
+				<div class="form-group">
+					<label class="col-sm-2 control-label"><span class="form-required">*</span>模板名称</label>
+					<div class="col-md-6 col-sm-10">
+						<input type="text" class="layui-input" name="name" value="" lay-verify="required" placeholder="请输入模板名称" autocomplete="off">
+					</div>
+				</div>
+				<div class="form-group form-inline">
+					<label class="col-sm-2 control-label">发货地址</label>
+					<div class="col-sm-10">
+						<div class="layui-input-inline">
+							<select name="province" id="province" lay-filter="province" lay-verify="required">
+								<option value="">请选择省</option>
+							</select>
+						</div>
+						<div class="layui-input-inline city layui-hide">
+							<select name="city" id="city" lay-filter="city" lay-verify="required">
+								<option value="">请选择市</option>
+							</select>
+						</div>
+						<div class="layui-input-inline district layui-hide">
+							<select name="district" id="district" lay-filter="district" lay-verify="required">
+								<option value="">请选择县/区</option>
+							</select>
+						</div>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="col-sm-2 control-label"><span class="form-required">*</span>是否包邮</label>
+					<div class="col-md-6 col-sm-10">
+						<input type="radio" name="isfree" value="1" title="卖家承担运费" lay-filter="changeFree" checked>
+						<input type="radio" name="isfree" value="2" title="自定义运费" lay-filter="changeFree">
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="col-sm-2 control-label"><span class="form-required">*</span>发货方式</label>
+					<div class="col-md-6 col-sm-10">
+						<input type="radio" name="delivery" value="1" title="快递" checked>
+						<input type="radio" name="delivery" value="2" title="物流">
+					</div>
+				</div>
+				<div class="form-group layui-hide" id="priceRule">
+					<label class="col-sm-2 control-label">计价规则</label>
+					<div class="col-md-6 col-sm-10">
+						<input type="radio" name="price_rule" value="1" title="按件数" lay-filter="changeRule" checked>
+						<input type="radio" name="price_rule" value="2" title="按重量" lay-filter="changeRule">
+						<input type="radio" name="price_rule" value="3" title="按体积" lay-filter="changeRule">
+					</div>
+				</div>
+				<div class="form-group layui-hide" id="areaBox">
+					<label class="col-sm-2 control-label">指定区域</label>
+					<div class="col-sm-10 col-md-10 col-lg-6">
+						<div class="layui-word-aux" style="margin: 8px 0 10px;">除指定地区外，其余地区的运费采用“默认运费”</div>
+						<div class="default-fare layui-bg-gray" style="width: 100%; padding: 10px 20px;">
+							<span>默认运费</span>
+							<div class="layui-input-inline" style="width: 80px;">
+								<input type="text" name="first" autocomplete="off" class="layui-input">
+							</div>
+							<span><i class="rule_text">件</i>内</span>
+							<div class="layui-input-inline" style="width: 80px;">
+								<input type="text" name="ofare" autocomplete="off" class="layui-input">
+							</div>
+							<span>元，每增加</span>
+							<div class="layui-input-inline" style="width: 80px;">
+								<input type="text" name="two" autocomplete="off" class="layui-input">
+							</div>
+							<span><i class="rule_text">件</i>，增加</span>
+							<div class="layui-input-inline" style="width: 80px;">
+								<input type="text" name="tfare" autocomplete="off" class="layui-input">
+							</div>
+							<span>元</span>
+						</div>
+						<table class="city-table layui-table" id="canTable">
+							<thead class="layui-hide">
+								<tr class="layui-bg-gray">
+									<th>运送到</th>
+									<th width="100">首<i class="rule_label">件</i>数</th>
+									<th width="100">运费(元)</th>
+									<th width="100">续<i class="rule_label">件</i>数</th>
+									<th width="100">运费(元)</th>
+									<th width="80">操作</th>
+								</tr>
+							</thead>
+							<tbody>
+								<!-- 指定城市列表 -->
+							</tbody>
+							<tfoot>
+								<tr>
+									<td colspan="6">
+										<div class="cursor handleAdd" data-type="can">
+											<i class="layui-icon layui-icon-addition u-type-primary"></i>
+											<span class="u-type-primary">为指定地区城市设置运费</span>
+										</div>
+									</td>
+								</tr>
+							</tfoot>
+						</table>
+
+						<!-- 不可配送区域 -->
+						<table class="city-table layui-table" id="noCanTable">
+							<thead class="layui-hide">
+								<tr class="layui-bg-gray">
+									<th>不可配送区域</th>
+									<th width="80">操作</th>
+								</tr>
+							</thead>
+							<tbody>
+								<!-- 不可配送城市列表 -->
+							</tbody>
+							<tfoot>
+								<tr>
+									<td colspan="6">
+										<div class="cursor handleAdd" data-type="not">
+											<i class="layui-icon layui-icon-addition u-type-primary"></i>
+											<span class="u-type-primary">设置不可配送区域</span>
+										</div>
+									</td>
+								</tr>
+							</tfoot>
+						</table>
+					</div>
+				</div>
+				<div class="form-group">
+					<div class="col-sm-offset-2 col-sm-10">
+						<button type="submit" class="btn btn-primary js-ajax-submit">{:lang("ADD")}</button>
+						<a class="btn btn-default" href="{:url('index')}">{:lang('BACK')}</a>
+					</div>
+				</div>
+			</fieldset>
+		</form>
+	</div>
+
+	<script src="__STATIC__/js/admin.js"></script>
+	<script type="text/javascript">
+		layui.use(['form', 'layer', 'table'], function() {
+			var $ = layui.$,
+				table = layui.table,
+				form = layui.form,
+				layer = layui.layer;
+
+			// 初始化省  
+			initAddress();
+			function initAddress() {
+				$.ajax({
+					type: 'POST',
+					url: '/admin/freight/get_area',
+					data: {code: 0},
+					success: function(res) {
+						let cityList = res.data;
+						$.each(cityList, function(i, item) {
+							$("#province").append(`<option value="${item.value}">${item.label}</option>`);
+						});
+						form.render('select');
+					}
+				});
+			}
+			//选择省时触发事件获取其下市数据
+			form.on('select(province)', function(e) {
+				if (e.value) {
+					$('.city').removeClass('layui-hide');
+					$.post('/admin/freight/get_area', {code: e.value}, function(res) {
+						let optionstring = "", cityList = res.data;
+						$.each(cityList, function(i, item) {
+							optionstring += `<option value="${item.value}">${item.label}</option>`;
+						});
+						$("#city").html('<option value=""></option>' + optionstring);
+						form.render('select');
+					}, 'json');
+				} else {
+					$('.city').addClass('layui-hide');
+				}
+			});
+			//选择市时触发事件获取其下区数据
+			form.on('select(city)', function(e) {
+				if (e.value) {
+					$('.district').removeClass('layui-hide');
+					$.post('/admin/freight/get_area', {code: e.value}, function(res) {
+						let optionstring = "", cityList = res.data;
+						$.each(cityList, function(i, item) {
+							optionstring += `<option value="${item.value}">${item.label}</option>`;
+						});
+						$("#district").html('<option value=""></option>' + optionstring);
+						form.render('select');
+					}, 'json');
+				} else {
+					$('.district').addClass('layui-hide');
+				}
+			});
+			
+			//是否包邮
+			form.on('radio(changeFree)', function(data){
+				var elem = data.elem;
+			    if(elem.value == 2) {
+					$('#priceRule').removeClass('layui-hide');
+					$('#areaBox').removeClass('layui-hide');
+					// 
+				} else {
+					$('#priceRule').addClass('layui-hide');
+					$('#areaBox').addClass('layui-hide');
+				}
+			});
+			
+			//修改计价规则
+			form.on('radio(changeRule)', function(data){
+				var elem = data.elem;
+				var arry = ['件', 'Kg', 'm³'];
+				var arry2 = ['件', '重', '体积'];
+				$('.rule_text').html(arry[elem.value - 1]);
+				$('.rule_label').html(arry2[elem.value - 1]);
+			});
+			
+			//添加指定城市
+			$(".handleAdd").click(function(){
+				var obj, label, value,
+					type = $(this).data("type"),
+					id = 'new' + new Date().getTime();
+					 
+				if(type == 'can') {
+					obj = '#canTable';
+					label = 'city_'+id, 
+					value = 'code_'+id;
+				} else {
+					obj = '#noCanTable';
+					label = 'no_city_'+id; 
+					value = 'no_code_'+id;
+				}
+				$(obj).find('thead').removeClass('layui-hide');
+				//追加表格行
+				var str = '<tr>';
+				str = str +		'<td>';
+				str = str +			'<div class="u-width-100 u-flex u-row-between">';
+				str = str +				`<span class="${label}">未添加地区</span>`;
+				str = str +				`<input type="hidden" class="${value}" />`;
+				str = str +	 			`<a class="u-flex-shrink cursor u-type-primary handleEdit" data-id="${id}" data-type="${type}">编辑</a>`;
+				str = str +	 		'</div>';
+				str = str +	 	'</td>';
+				if(type == 'can') {
+					str = str +	 	'<td><input type="text" name="first[]" autocomplete="off" class="layui-input"></td>';
+					str = str +	 	'<td><input type="text" name="fare[]" autocomplete="off" class="layui-input"></td>';
+					str = str +	 	'<td><input type="text" name="increase[]" autocomplete="off" class="layui-input"></td>';
+					str = str +	 	'<td><input type="text" name="tfare[]" autocomplete="off" class="layui-input"></td>';
+				}
+				str = str +	 	`<td class="u-text-center"><a class="layui-btn layui-btn-xs layui-btn-danger handleDel" data-type="${type}">删除</a></td>`;
+				str = str +	'</tr>';
+				$(obj).find('tbody').append(str);
+				if(type == 'not') $(obj).find('tfoot').addClass('layui-hide');
+			})
+
+			//选择城市————弹窗
+			$('.city-table').on('click', '.handleEdit', function() {
+				var type = $(this).data("type"),
+					id = $(this).data("id"),
+					city = $(this).prev().prev().html(),
+					code = $(this).prev().val(),
+					tabData = [{id:1, code:'130200,130300,140000', city: '唐山市,秦皇岛市,山西省'}, {id:2, code:'210200,210300,210400', city: '大连市,鞍山市,抚顺市'}];
+				layer.open({
+					type: 2, 
+					area: ['800px', '600px'],
+					content: 'optarea?id='+ id,
+					success: function(layero, index, that){
+						// var body = layer.getChildFrame('body', index);//通过该对象可以获取iframe中的dom元素
+						// body.find('#loading').removeClass('layui-hide');
+						var w = $(layero).find("iframe")[0].contentWindow;//通过该对象可以获取iframe中的变量，调用iframe中的方法
+						w.appendCity(type, code, city, tabData);
+						
+						layer.iframeAuto(index); //指定iframe层自适应
+						that.offset(); // 重新自适应弹层坐标
+					}
+				}); 
+			})
+
+			//删除城市
+			$('.city-table').on('click', '.handleDel', function() {
+				var type = $(this).data("type"),
+					tr = $(this).parents("tr");
+				layer.confirm('是否要删除当前行数据？', {
+					btn: ['确定', '关闭'] //按钮
+				}, function(){
+					tr.remove();
+					layer.msg('删除成功', {icon: 1});
+					if(type == 'not') $('#noCanTable tfoot').removeClass('layui-hide');
+				});
+			})
+		})
+	</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<include file="public@header"/>
+</head>
+<body>
+<div class="wrap js-check-wrap">
+    <form method="post" class="layui-form form-horizontal js-ajax-form" onkeydown="if(event.keyCode==13){return false;}">
+        <div class="form-group show-category">
+            <label class="col-sm-2 control-label"><span class="form-required">*</span>选择用户</label>
+            <div class="col-md-6 col-sm-10">
+                <select id="first_leader" class="form-control" lay-search>
+                    <foreach name="member_list" item="vo">
+                        <option value="{$vo.id}" <if condition="($first_leader ?? 0) == $vo.id">selected</if>>{$vo.nickname} {$vo.phone}(ID:{$vo.id})</option>
+                    </foreach>
+                </select>
+            </div>
+        </div>
+    </form>
+</div>
+<script src="__STATIC__/js/admin.js"></script>
+<script>
+    function confirm() {
+        const data = {
+            id: 0,
+            first_leader: 0,
+        };
+        data.id = {$id};
+        data.first_leader = $('#first_leader').val();
+        return {
+            data
+        };
+    }
+</script>
+</body>
+</html>
