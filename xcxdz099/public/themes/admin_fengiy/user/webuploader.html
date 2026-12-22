@@ -879,7 +879,7 @@
             file.id          = "historyfile"+new Date().getTime();
             file.filepath    = $('#history_path').val();
             file.preview_url = $('#history_view').val();
-            file.url         = '/upload/'+$('#history_path').val();
+            file.url         = '__ROOT__/upload/'+$('#history_path').val();
             file.name        = "";
             files.push(file);
         }else{

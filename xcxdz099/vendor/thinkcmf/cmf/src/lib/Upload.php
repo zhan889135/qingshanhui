@@ -26,6 +26,7 @@ class Upload
     private $error = false;
     private $fileType;
     private $formName = 'file';
+    private $uploadApp = '';
 
     public function __construct()
     {
@@ -45,6 +46,22 @@ class Upload
     public function setFormName($name)
     {
         $this->formName = $name;
+    }
+
+    /**
+     * 设置固定的附件目录，供富文本编辑器等上传入口复用。
+     *
+     * @param string $app 附件目录名称，只允许字母、数字、下划线和短横线
+     * @return void
+     */
+    public function setUploadApp(string $app): void
+    {
+        $app = trim($app, '/\\');
+        if ($app === '' || !preg_match('/^[A-Za-z0-9_-]+$/D', $app)) {
+            return;
+        }
+
+        $this->uploadApp = $app;
     }
 
     public function upload()
@@ -92,9 +109,12 @@ class Upload
          * 断点续传 end
          */
 
-        $app = $this->request->param('app');
-        if (empty($app) || !file_exists(APP_PATH . $app)) {
-            $app = 'default';
+        $app = $this->uploadApp;
+        if (empty($app)) {
+            $app = $this->request->param('app');
+            if (empty($app) || !file_exists(APP_PATH . $app)) {
+                $app = 'default';
+            }
         }
 
         $fileImage    = $this->request->file($this->formName);

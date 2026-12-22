@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8"/>
     <title>{:isset(cmf_get_option('set_config')['app_name']) && cmf_get_option('set_config')['app_name']!=''?cmf_get_option('set_config')['app_name']:'微巨宝后台管理系统'}</title>
-    <link rel="icon" href="{:isset(cmf_get_option('set_config')['app_logo']) && cmf_get_option('set_config')['app_logo']!=''?cmf_get_asset_url(cmf_get_option('set_config')['app_logo']):'/themes/admin_fengiy/public/assets/images/logo.png'}">
+    <link rel="icon" href="{:isset(cmf_get_option('set_config')['app_logo']) && cmf_get_option('set_config')['app_logo']!=''?cmf_get_asset_url(cmf_get_option('set_config')['app_logo']):cmf_get_root().'/themes/admin_fengiy/public/assets/images/logo.png'}">
 
     <meta http-equiv="X-UA-Compatible" content="chrome=1,IE=edge"/>
     <meta name="renderer" content="webkit|ie-comp|ie-stand">

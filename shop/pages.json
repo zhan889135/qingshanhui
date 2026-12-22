@@ -1,0 +1,336 @@
+{
+	"easycom": {
+		"autoscan": true,
+		"custom": {
+			"^u-(.*)": "@/uview-ui/components/u-$1/u-$1.vue"
+		}
+	},
+	"pages": [ //pages数组中第一项表示应用启动页，参考：https://uniapp.dcloud.io/collocation/pages
+		{
+			"path": "pages/index/index",
+			"style": {
+				"navigationBarTitleText": "首页",
+				"navigationStyle": "custom"
+			}
+		}, {
+			"path": "pages/h5/h5",
+			"style": {
+				"navigationBarTitleText": "首页"
+			}
+		}, {
+			"path": "pages/user/index",
+			"style": {
+				"navigationBarTitleText": "我的",
+				"navigationStyle": "custom"
+			}
+		}, {
+			"path": "pages/user/info",
+			"style": {
+				"navigationBarTitleText": "完善信息"
+			}
+		}, {
+			"path": "pages/public/login",
+			"style": {
+				"navigationBarTitleText": "登录"
+			}
+		},
+		{
+			"path": "pages/activity/index",
+			"style": {
+				"navigationBarTitleText": "活动",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/shop/index",
+			"style": {
+				"navigationBarTitleText": "商城"
+			}
+		},
+		{
+			"path": "pages/server/index",
+			"style": {
+				"navigationBarTitleText": "服务",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/shop/goods-list",
+			"style": {
+				"navigationBarTitleText": "商品列表"
+			}
+		},
+		{
+			"path": "pages/shop/goods-detail",
+			"style": {
+				"navigationBarTitleText": "商品详情"
+			}
+		},
+		{
+			"path": "pages/shop/comment_list",
+			"style": {
+				"navigationBarTitleText": "用户评价"
+			}
+		},
+		{
+			"path": "pages/shop/car",
+			"style": {
+				"navigationBarTitleText": "购物车"
+			}
+		},
+		{
+			"path": "pages/order/pay-order",
+			"style": {
+				"navigationBarTitleText": "提交订单",
+				"navigationBarBackgroundColor": "#1A6758",
+				"navigationBarTextStyle": "white"
+			}
+		},
+		{
+			"path": "pages/order/index",
+			"style": {
+				"navigationBarTitleText": "订单列表",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/order/detail",
+			"style": {
+				"navigationBarTitleText": "订单详情"
+			}
+		},
+		{
+			"path": "pages/order/refund",
+			"style": {
+				"navigationBarTitleText": "售后"
+			}
+		},
+		{
+			"path": "pages/address/address",
+			"style": {
+				"navigationBarTitleText": "地址管理",
+				"enablePullDownRefresh": false
+			}
+		},
+		{
+			"path": "pages/address/add-address/add-address",
+			"style": {
+				"navigationBarTitleText": "添加新地址",
+				"enablePullDownRefresh": false
+			}
+		},
+		{
+			"path": "pages/server/list",
+			"style": {
+				"navigationBarTitleText": "服务列表"
+			}
+		},
+		{
+			"path": "pages/server/detail",
+			"style": {
+				"navigationBarTitleText": "服务详情"
+			}
+		},
+		{
+			"path": "pages/server-order/pay-order",
+			"style": {
+				"navigationBarTitleText": "确认订单"
+			}
+		},
+		{
+			"path": "pages/server-order/index",
+			"style": {
+				"navigationBarTitleText": "服务订单"
+			}
+		},
+		{
+			"path": "pages/server-order/detail",
+			"style": {
+				"navigationBarTitleText": "订单详情"
+			}
+		},
+		{
+			"path": "pages/activity/list",
+			"style": {
+				"navigationBarTitleText": "活动列表"
+			}
+		},
+		{
+			"path": "pages/activity/detail",
+			"style": {
+				"navigationBarTitleText": "活动详情"
+			}
+		},
+		{
+			"path": "pages/users/sign",
+			"style": {
+				"navigationBarTitleText": "每日签到",
+				"navigationStyle": "custom",
+				"navigationBarTextStyle": "white"
+			}
+		},
+			{
+			"path": "pages/users/sign-history",
+			"style": {
+				"navigationBarTitleText": "签到日历",
+				"navigationStyle": "custom",
+				"navigationBarTextStyle": "white"
+			}
+		},
+		{
+			"path": "pages/knowledge/index",
+			"style": {
+				"navigationBarTitleText": "知识科普"
+			}
+		},
+		{
+			"path": "pages/public/content",
+			"style": {
+				"navigationBarTitleText": "详情"
+			}
+		},
+		{
+			"path": "pages/knowledge/video-list",
+			"style": {
+				"navigationBarTitleText": "视频列表"
+			}
+		},
+		{
+			"path": "pages/knowledge/video-detail",
+			"style": {
+				"navigationBarTitleText": "视频播放"
+			}
+		},
+		{
+			"path": "pages/users/Invitation-code",
+			"style": {
+				"navigationBarTitleText": "邀请有礼"
+			}
+		},
+		{
+			"path": "pages/users/my-team",
+			"style": {
+				"navigationBarTitleText": "我的团队"
+			}
+		},
+		{
+			"path": "pages/users/team-order",
+			"style": {
+				"navigationBarTitleText": "订单记录"
+			}
+		},
+		{
+			"path": "pages/users/my-points",
+			"style": {
+				"navigationBarTitleText": "我的积分"
+			}
+		},
+		{
+			"path": "pages/users/points-shop",
+			"style": {
+				"navigationBarTitleText": "积分商城"
+			}
+		},
+		{
+			"path": "pages/users/exchange-history",
+			"style": {
+				"navigationBarTitleText": "兑换记录"
+			}
+		},
+		{
+			"path": "pages/users/feedback",
+			"style": {
+				"navigationBarTitleText": "意见反馈",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/users/my-coupon",
+			"style": {
+				"navigationBarTitleText": "优惠券"
+			}
+		},
+		{
+			"path": "pages/users/my-exchange",
+			"style": {
+				"navigationBarTitleText": "兑换券"
+			}
+		},
+		{
+			"path": "pages/users/write-off-history",
+			"style": {
+				"navigationBarTitleText": "订单记录"
+			}
+		},
+		{
+			"path": "pages/order/evaluation",
+			"style": {
+				"navigationBarTitleText": "订单评价"
+			}
+		},
+		{
+			"path": "pages/server/comment_list",
+			"style": {
+				"navigationBarTitleText": "评价列表"
+			}
+		},
+		{
+			"path": "pages/knowledge/info-list",
+			"style": {
+				"navigationBarTitleText": "列表"
+			}
+		},
+		{
+			"path": "pages/index/get-coupon",
+			"style": {
+				"navigationBarTitleText": "领取优惠券"
+			}
+		}
+	],
+	"globalStyle": {
+		// #ifdef H5
+		"navigationStyle": "custom",
+		// #endif
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "uni-app",
+		"navigationBarBackgroundColor": "#FFF",
+		"backgroundColor": "#F8F8F8"
+
+	},
+	"tabBar": {
+		"color": "#999999",
+		"selectedColor": "#1A6758",
+		"borderStyle": "white",
+		"backgroundColor": "#fff",
+		"list": [{
+				"pagePath": "pages/index/index",
+				"iconPath": "static/tabbar/home.png",
+				"selectedIconPath": "static/tabbar/home-active.png",
+				"text": "首页"
+			},
+			{
+				"pagePath": "pages/shop/index",
+				"iconPath": "/static/tabbar/shop.png",
+				"selectedIconPath": "/static/tabbar/shop-active.png",
+				"text": "商城"
+			}, {
+				"pagePath": "pages/server/index",
+				"iconPath": "/static/tabbar/server.png",
+				"selectedIconPath": "/static/tabbar/server-active.png",
+				"text": "服务"
+			},
+			{
+				"pagePath": "pages/activity/index",
+				"iconPath": "/static/tabbar/activity.png",
+				"selectedIconPath": "/static/tabbar/activity-active.png",
+				"text": "活动"
+			},
+			{
+				"pagePath": "pages/user/index",
+				"iconPath": "static/tabbar/user.png",
+				"selectedIconPath": "static/tabbar/user-active.png",
+				"text": "我的"
+			}
+		]
+	}
+}

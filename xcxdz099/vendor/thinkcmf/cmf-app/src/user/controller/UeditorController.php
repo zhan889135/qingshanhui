@@ -145,7 +145,14 @@ class UeditorController extends HomeBaseController
         $uploadMaxFileSize = $uploadSetting['file_types']['image']['upload_max_filesize'];
         $uploadMaxFileSize = empty($uploadMaxFileSize) ? 2048 : $uploadMaxFileSize;//默认2M
         $allowedExts = explode(',', $uploadSetting['file_types']['image']['extensions']);
-        $strSavePath = CMF_ROOT . 'public' . DIRECTORY_SEPARATOR . "ueditor" . DIRECTORY_SEPARATOR . $date . DIRECTORY_SEPARATOR;
+        // 在线抓取图片和编辑器上传图片统一保存在项目专属附件目录。
+        $uploadPrefix = trim((string)env('UPLOAD_PATH_PREFIX', 'qingshanhui'), '/\\');
+        if ($uploadPrefix === '') {
+            $uploadPrefix = 'qingshanhui';
+        }
+        $relativeDirectory = $uploadPrefix . '/ueditor/' . $date;
+        $strSavePath = WEB_ROOT . 'upload' . DIRECTORY_SEPARATOR .
+            str_replace('/', DIRECTORY_SEPARATOR, $relativeDirectory) . DIRECTORY_SEPARATOR;
         //远程抓取图片配置
         $config = [
             "savePath" => $strSavePath,
@@ -231,7 +238,7 @@ class UeditorController extends HomeBaseController
 
             if ($file_write_result) {
                 // ================== 修复：返回浏览器可访问URL，不能返回物理路径 ==================
-                $webPath = '/ueditor/' . $date . '/' . $file;
+                $webPath = '/upload/' . $relativeDirectory . '/' . $file;
 
                 $return_img['state'] = 'SUCCESS';
                 $return_img['url'] = $webPath;
@@ -265,6 +272,8 @@ class UeditorController extends HomeBaseController
         $uploader = new Upload();
         $uploader->setFileType($fileType);
         $uploader->setFormName('upfile');
+        // UEditor 图片、视频和文件都集中到 qingshanhui/ueditor。
+        $uploader->setUploadApp('ueditor');
         $result = $uploader->upload();
 
         if ($result === false) {
@@ -290,6 +299,21 @@ class UeditorController extends HomeBaseController
         $config_text = preg_replace("/\/\*[\s\S]+?\*\//", "", file_get_contents(WEB_ROOT . "static/js/ueditor/config.json"));
         $config = json_decode($config_text, true);
         $upload_setting = cmf_get_upload_setting();
+
+        // UEditor 客户端配置也使用相同的项目附件前缀。
+        $uploadPrefix = trim((string)env('UPLOAD_PATH_PREFIX', 'qingshanhui'), '/\\');
+        if ($uploadPrefix === '') {
+            $uploadPrefix = 'qingshanhui';
+        }
+        $ueditorPath = '/upload/' . $uploadPrefix . '/ueditor/';
+        $config['imagePathFormat'] = $ueditorPath . '{yyyy}{mm}{dd}/{time}{rand:6}';
+        $config['scrawlPathFormat'] = $ueditorPath . '{yyyy}{mm}{dd}/{time}{rand:6}';
+        $config['snapscreenPathFormat'] = $ueditorPath . '{yyyy}{mm}{dd}/{time}{rand:6}';
+        $config['catcherPathFormat'] = $ueditorPath . '{yyyy}{mm}{dd}/{time}{rand:6}';
+        $config['videoPathFormat'] = $ueditorPath . '{yyyy}{mm}{dd}/{time}{rand:6}';
+        $config['filePathFormat'] = $ueditorPath . '{yyyy}{mm}{dd}/{time}{rand:6}';
+        $config['imageManagerListPath'] = $ueditorPath;
+        $config['fileManagerListPath'] = $ueditorPath;
 
         $config['imageMaxSize'] = $upload_setting['file_types']['image']['upload_max_filesize'] * 1024;
         $config['imageAllowFiles'] = array_map([$this, 'ueditorExtension'], explode(",", $upload_setting['file_types']['image']['extensions']));

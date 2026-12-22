@@ -6,7 +6,7 @@
 		<meta name="renderer" content="webkit">
 		<meta charset="utf-8">
 		<title>{:isset(cmf_get_option('set_config')['app_name']) && cmf_get_option('set_config')['app_name']!=''?cmf_get_option('set_config')['app_name']:'微巨宝后台管理系统'}</title>
-		<link rel="icon" href="{:isset(cmf_get_option('set_config')['app_logo']) && cmf_get_option('set_config')['app_logo']!=''?cmf_get_asset_url(cmf_get_option('set_config')['app_logo']):'/themes/admin_fengiy/public/assets/images/logo.png'}">
+		<link rel="icon" href="{:isset(cmf_get_option('set_config')['app_logo']) && cmf_get_option('set_config')['app_logo']!=''?cmf_get_asset_url(cmf_get_option('set_config')['app_logo']):cmf_get_root().'/themes/admin_fengiy/public/assets/images/logo.png'}">
 
 		<meta name="description" content="This is page-header (.page-header &gt; h1)">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">

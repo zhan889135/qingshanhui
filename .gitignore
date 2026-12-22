@@ -1,0 +1,13 @@
+# 独立提供的上传附件（图片、视频等）
+/xcxdz099/public/upload/qingshanhui/xcxdz099/
+
+# 小程序依赖目录
+/shop/node_modules/
+
+# 数据库实际数据和本机敏感配置
+/xcxdz099/database.sql
+/xcxdz099/.env
+/xcxdz099/private/certificates/
+
+# 订单动态二维码属于业务数据，保留在本地
+/xcxdz099/public/upload/qingshanhui/qr_code/

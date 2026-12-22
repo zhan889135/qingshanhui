@@ -1,3 +1,5 @@
+**附件说明** `B:\workDocument\个人\栾文智\qingshanhui\xcxdz099\public\upload\qingshanhui\xcxdz099` 目录下的文件未提交，附件需要查看请下载额外附件，然后解压放入系统目录 `qingshanhui\xcxdz099\public\upload\qingshanhui\xcxdz099`。
+
 ThinkCMF 6.0.2 让你更自由地飞
 ===============
 欢迎入坑，有问题请及时提交issue!

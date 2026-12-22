@@ -101,7 +101,7 @@ function normalizeAttachmentValue(string $value, string $prefix): string
 function collectMissingAssets(string $value, string $uploadRoot, string $privateCertificateRoot, string $prefix, array &$missing): void
 {
     preg_match_all(
-        '~(?<![A-Za-z0-9_/])(' . preg_quote($prefix, '~') . '/(?:xcxdz099/(?:admin|default|wxapp)/|ueditor/|qr_code/|wx_qrcode/)[A-Za-z0-9_.%/-]*[A-Za-z0-9_.%-])~i',
+        '~(' . preg_quote($prefix, '~') . '/(?:xcxdz099/(?:admin|default|wxapp)/|admin/|default/|wxapp/|ueditor/|qr_code/|wx_qrcode/)[A-Za-z0-9_.%/-]*[A-Za-z0-9_.%-])~i',
         $value,
         $matches
     );
@@ -185,6 +185,8 @@ foreach ($columnQuery as $column) {
     $quotedTable = '`' . str_replace('`', '``', $tableName) . '`';
     $quotedColumn = '`' . str_replace('`', '``', $columnName) . '`';
     $where = $quotedColumn . " LIKE '%oss.ausite.cn%' OR " .
+        $quotedColumn . " LIKE '%wjbdzoss.aulod.com%' OR " .
+        $quotedColumn . " LIKE '%qingshanhui%' OR " .
         $quotedColumn . " LIKE '%xcxdz099%' OR " .
         $quotedColumn . " LIKE '%ueditor%' OR " .
         $quotedColumn . " LIKE '%qr_code%' OR " .
@@ -197,17 +199,22 @@ foreach ($columnQuery as $column) {
         }
 
         // 已确认失效的历史头像清空，避免继续请求旧 OSS 对象。
-        if ($tableName === 'cmf_member' && $columnName === 'avatar' && strpos($oldValue, 'b608baa45a1ee0bd7101b36366db420b.jpg') !== false) {
+        if ($tableName === 'cmf_member' && $columnName === 'avatar' && (
+            strpos($oldValue, 'b608baa45a1ee0bd7101b36366db420b.jpg') !== false ||
+            strpos($oldValue, 'wjbdzoss.aulod.com/kf010/') !== false
+        )) {
             $newValue = '';
         } else {
             $newValue = normalizeAttachmentValue($oldValue, $uploadPrefix);
         }
 
+        // 既有 qingshanhui key 也逐条检查文件，避免只验证本次发生转换的路径。
+        collectMissingAssets($newValue, $uploadRoot, $privateCertificateRoot, $uploadPrefix, $missingAssets);
+
         if ($newValue === $oldValue) {
             continue;
         }
 
-        collectMissingAssets($newValue, $uploadRoot, $privateCertificateRoot, $uploadPrefix, $missingAssets);
         $updates[] = [$tableName, $columnName, $oldValue, $newValue];
         $changedValues++;
     }
@@ -242,8 +249,9 @@ try {
         $affectedRows += $statement->rowCount();
     }
 
-    $pdo->exec("UPDATE cmf_plugin SET status = 0, config = '{}' WHERE name = 'Oss'");
-    $pdo->exec("UPDATE cmf_hook_plugin SET status = 0 WHERE plugin = 'Oss'");
+    // 移除旧插件注册数据，避免后台再次启用已经淘汰的 OSS 驱动。
+    $pdo->exec("DELETE FROM cmf_hook_plugin WHERE plugin = 'Oss'");
+    $pdo->exec("DELETE FROM cmf_plugin WHERE name = 'Oss'");
     $pdo->commit();
 } catch (Throwable $exception) {
     if ($pdo->inTransaction()) {
