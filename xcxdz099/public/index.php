@@ -24,6 +24,9 @@ define('APP_PATH', CMF_ROOT . 'app/');
 // 定义网站入口目录
 define('WEB_ROOT', __DIR__ . '/');
 
+// IDEA 与 PHP-FPM 的默认工作目录不同，统一切到项目根目录供旧代码读取相对路径。
+chdir(CMF_ROOT);
+
 require CMF_ROOT . 'vendor/autoload.php';
 
 // 执行HTTP应用并响应

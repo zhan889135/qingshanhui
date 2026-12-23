@@ -64,6 +64,8 @@ class GoodsController extends AdminBaseController
                 Db::startTrans();
 
                 $data = $this->request->param();
+                // 编辑器返回绝对图片地址，数据库继续保存相对附件路径，避免环境域名变化后图片失效。
+                $data['content'] = cmf_replace_content_file_url($data['content'] ?? '', true);
                 $is_attribute = $this->request->param('is_attribute', 0);
                 $attr_data = $this->request->param('attr_data', []);
                 $skus = $this->request->param('skus', []);

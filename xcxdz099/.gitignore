@@ -26,3 +26,4 @@ phpstan.neon
 # 开发环境
 .PhpStorm.*
 /private/certificates/
+/private/backups/

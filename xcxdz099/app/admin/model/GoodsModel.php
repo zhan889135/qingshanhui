@@ -71,7 +71,8 @@ class GoodsModel extends BaseModel
             } else {
                 //后台
                 $item['show_thumb'] = is_array($item['thumb']) ? implode(',', $item['thumb'] ?? []) : '';
-                $item['show_content'] = htmlspecialchars_decode($item['content'] ?? '');
+                // 数据库存相对图片路径，进入 UEditor 前补齐可访问地址，避免浏览器相对当前后台路由解析。
+                $item['show_content'] = cmf_replace_content_file_url(htmlspecialchars_decode($item['content'] ?? ''));
             }
         }
         return $id ? $list[0] ?? [] : $list;

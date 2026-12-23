@@ -18,10 +18,18 @@
 - 清理了 `public/upload` 下三个无文件的旧目录和空日期目录，仅保留 `qingshanhui` 项目目录及 `.htaccess`、`.gitignore`。
 - 在 `public/upload/qingshanhui` 建立当前上传代码需要的 `default` 和 `wx_qrcode` 目录，既有 `qr_code`、`ueditor`、`xcxdz099` 内容未移动。
 - 对已加前缀的数据库附件也运行本地文件存在性核验，结果为 0 个缺失文件。
-- 当前 `.env` 指向用户指定的 MySQL 3306，但 `qsh_dev` 账号收到 1045 Access denied。此前 3307 检查得到的字段值不能代替当前目标库结果。
+- 当前 `.env` 已指向用户指定的 MySQL 3306，本轮后续连接确认成功。
 - 当前库非空的 `cmf_member.avatar` 共 317 行，未加前缀 0 行；`cmf_xc_video.image` 和 `video` 各 27 行，未加前缀均为 0。用户点名的三条 key 在磁盘上都能找到。
 - 已修正 UEditor 的普通上传、远程图片抓取、客户端路径格式和文件管理器目录，使其都落在 `public/upload/qingshanhui/ueditor`。
 - PHP 三个修改文件 lint 通过，UEditor JSON 注释清理后可解析，附件 dry-run 覆盖已有 key 后仍报告缺失文件 0 个。
 - 独立 PHP 8.0 测试服务的后台页、图片和 MP4 请求均返回 200，测试进程已停止。
 - 8000 曾同时由 PHP 内置服务器和 qsh-local Nginx 监听，Nginx 指向旧项目 webroot。已用 Nginx 正常 stop 只停止冲突实例，PHP 内置服务器保留并独占 8000。
-- 停止冲突后，PHP 内置服务器的图片附件请求返回 200。后台请求当前因 3306 数据库账号权限错误返回 500。
+- 停止冲突后，PHP 内置服务器的图片附件请求返回 200。
+
+## 3306 本地联调恢复
+
+- 用户已把 `.env` 改为 MySQL 3306 root 账号。PDO 连接成功，库名为 `xcxdz099_zhenwen`，共 80 张表。3307 未用于本轮查询。
+- 当前项目的 `DATABASE_PASSWORD` 需要 MySQL 实际密码；`DATABASE_AUTHCODE` 是另一项 ThinkCMF 应用密钥。示例环境和部署文档已补充说明。
+- 后台模板定位改为 public 根目录绝对路径，并在 `public/index.php` 将 PHP 工作目录固定到项目根目录，覆盖 IDEA 空工作目录。
+- 3306 迁移前备份到 `private/backups` 并加入 gitignore。附件迁移更新 2 行，缺文件为 0。迁移后 dry-run 为 0 组变更、0 个缺失附件。
+- 首页未登录正常跳转后台登录页。带 cookie 跟随跳转后，登录页返回 200、标题正常并出现登录表单。附件图片返回 200，视频返回 `video/mp4`。

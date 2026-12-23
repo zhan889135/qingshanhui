@@ -141,7 +141,9 @@ class AdminBaseController extends BaseController
             $template = str_replace(['/', ':'], $depr, substr($template, 1));
         }
 
-        $file = $themePath . ($app ? $app . DIRECTORY_SEPARATOR : '') . ltrim($template, '/') . '.' . ltrim(config('view.view_suffix'), '.');
+        // 后台模板始终从 public 目录绝对定位，避免 IDEA 与 PHP-FPM 工作目录不同导致误报模板不存在。
+        $viewBase = WEB_ROOT . $themePath . '/';
+        $file = $viewBase . ($app ? $app . DIRECTORY_SEPARATOR : '') . ltrim($template, '/') . '.' . ltrim(config('view.view_suffix'), '.');
 
         if (!is_file($file)) {
 
