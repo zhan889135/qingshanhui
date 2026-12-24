@@ -125,7 +125,6 @@
 			chooseAddress() {
 				uni.chooseAddress({
 					success: res => {
-						console.log('微信地址原始数据', res)
 						// 自动填充表单
 						this.formData.username = res.userName
 						this.formData.phone = res.telNumber
@@ -159,7 +158,6 @@
 			async getArea() {
 				try {
 					let res = await this.$u.api.get_area()
-					console.log(res);
 					this.list = res.data
 				} catch (e) {
 					//TODO handle the exception

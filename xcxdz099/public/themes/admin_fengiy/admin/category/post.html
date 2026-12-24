@@ -27,6 +27,16 @@
                 <input type="button" class="btn btn-sm" onclick="$('#thumb-preview').attr('src','__TMPL__/public/assets/images/default-thumbnail.png');$('#thumb').val('');return false;" value="取消图片">
             </div>
         </div>
+        <if condition="$parent_id == 0">
+            <div class="form-group">
+                <label class="col-sm-2 control-label">仅分销员可见</label>
+                <div class="col-md-6 col-sm-10">
+                    <input type="checkbox" name="distribution_only" value="1" lay-skin="switch" lay-text="开启|关闭"
+                           <if condition="!empty($info['distribution_only'])">checked</if>>
+                    <p class="help-block">开启后，该分类及其下级分类只会显示给分销员。</p>
+                </div>
+            </div>
+        </if>
 		<div class="col-sm-offset-2 col-sm-10">
 			<input type="hidden" name="id" value="{$id}">
 			<input type="hidden" name="parent_id" value="{$parent_id}">

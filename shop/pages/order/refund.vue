@@ -289,9 +289,7 @@
 					str += typeInfo[key] + ';'
 				}
 				str = str.slice(0, str.length - 1);
-				console.log(str, 'strstrstrstrstrstr');
 				let skuObj = this.goodsInfo.sku.sku_list.find(item => item.sku_name == str) || {}
-				console.log(skuObj.sku, skuObj.stock, 'skuObj');
 				return Number(skuObj.price) != Number(this.info.one_price)
 			},
 			playPhone(phoneNumber) {
@@ -337,7 +335,6 @@
 						id,
 					}
 					let res = await this.$u.api.get_goods_info(params)
-					console.log(res);
 					this.goodsInfo = res.data
 
 				} catch (e) {
@@ -347,7 +344,6 @@
 			// 选择规格
 			selectType(item, child) {
 				if (this.isBan(item, child)) return
-				console.log(item, child)
 				this.$set(this.typeInfo, item.id, child)
 			},
 			// 获取详情

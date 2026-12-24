@@ -11,6 +11,7 @@
 namespace app\admin\controller;
 
 use cmf\controller\AdminBaseController;
+use app\admin\model\CategoryModel;
 use app\admin\model\SlideItemModel;
 
 class SlideItemController extends AdminBaseController
@@ -71,6 +72,7 @@ class SlideItemController extends AdminBaseController
         }
 
         $slideId = $this->request->param('slide_id');
+        $this->assign('categoryList', $this->getGoodsCategoryList());
         $this->assign('slide_id', $slideId);
         return $this->fetch();
     }
@@ -92,6 +94,9 @@ class SlideItemController extends AdminBaseController
     {
         if ($this->request->isPost()) {
             $data = $this->request->param();
+            if (!$this->validateGoodsCategory($data['post'] ?? [])) {
+                $this->error('请选择有效的商品分类');
+            }
             SlideItemModel::insert($data['post']);
             $this->success("添加成功！", url("slideItem/index", ['slide_id' => $data['post']['slide_id']]));
         }
@@ -121,6 +126,7 @@ class SlideItemController extends AdminBaseController
         $id     = $this->request->param('id', 0, 'intval');
         $result = SlideItemModel::where('id', $id)->find();
 
+        $this->assign('categoryList', $this->getGoodsCategoryList());
         $this->assign('result', $result);
         $this->assign('slide_id', $result['slide_id']);
         return $this->fetch();
@@ -144,12 +150,54 @@ class SlideItemController extends AdminBaseController
         if ($this->request->isPost()) {
             $data = $this->request->param();
 
+            if (!$this->validateGoodsCategory($data['post'] ?? [])) {
+                $this->error('请选择有效的商品分类');
+            }
             $data['post']['image'] = cmf_asset_relative_url($data['post']['image']);
 
             SlideItemModel::update($data['post']);
 
             $this->success("保存成功！", url("SlideItem/index", ['slide_id' => $data['post']['slide_id']]));
         }
+    }
+
+    /**
+     * 获取可用于轮播跳转的一级商品分类。
+     *
+     * @return \think\Collection
+     */
+    private function getGoodsCategoryList()
+    {
+        $categoryModel = new CategoryModel();
+
+        return $categoryModel
+            ->field('id,cate_name')
+            ->where(['status' => 1, 'parent_id' => 0])
+            ->order('list_order asc,id desc')
+            ->select();
+    }
+
+    /**
+     * 校验商品分类跳转类型提交的分类编号。
+     *
+     * @param array $post 表单提交内容
+     * @return bool
+     */
+    private function validateGoodsCategory($post)
+    {
+        if ((int)($post['target'] ?? 0) !== 7) {
+            return true;
+        }
+
+        $categoryId = (int)($post['url'] ?? 0);
+        if ($categoryId <= 0) {
+            return false;
+        }
+
+        $categoryModel = new CategoryModel();
+        return $categoryModel
+            ->where(['id' => $categoryId, 'status' => 1, 'parent_id' => 0])
+            ->count() > 0;
     }
 
     /**

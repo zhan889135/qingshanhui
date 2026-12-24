@@ -206,7 +206,6 @@ export default {
           id: this.id,
         };
         let res = await this.$u.api.get_info_service(params);
-        console.log(res);
         this.info = res.data;
       } catch (e) {
         console.log(e);

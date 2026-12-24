@@ -66,11 +66,35 @@
 			</view>
 		</view>
 
+		<!-- 展示当前商品同一一级分类下的其他商品，整张卡片都进入商品详情。 -->
+		<view class="u-p-20" v-if="relatedGoods.length">
+			<u-divider color="#888" half-width="48" font-size="26" height="48">
+				<view class="u-flex">
+					<u-icon name="heart" color="#888" size="30"></u-icon>
+					<text class="u-m-l-10">您或许会喜欢</text>
+				</view>
+			</u-divider>
+			<view class="u-flex u-row-between u-flex-wrap">
+				<view class="related-goods-card u-m-t-20" v-for="item in relatedGoods" :key="item.id" @click="goRelatedGoods(item.id)">
+					<image class="related-goods-image" :src="item.image" mode="aspectFill" lazy-load></image>
+					<view class="u-p-20">
+						<view class="u-font-28 u-line-2 related-goods-name">{{item.goods_name}}</view>
+						<view class="u-flex u-row-between u-m-t-20">
+							<view class="u-price-c u-font-bold"><text class="u-font-24">￥</text><text class="u-font-36">{{item.price}}</text></view>
+							<view class="related-goods-cart u-flex u-row-center">
+								<u-icon name="shopping-cart" color="#ff5555" size="38"></u-icon>
+							</view>
+						</view>
+					</view>
+				</view>
+			</view>
+		</view>
+
 		<!-- 选择规格弹出层 -->
 		<u-popup v-model="show" mode="bottom" border-radius="18" closeable>
 			<view class="u-p-30">
 				<view class="u-flex ">
-					<image :src="attrData.thumb || info.thumb" mode="aspectFill" class="u-w-200 u-h-200 u-radius-5" @click="previewImage([attrData.thumb],0)">
+					<image v-if="skuImage" :src="skuImage" mode="aspectFill" class="u-w-200 u-h-200 u-radius-5" @click="previewImage([skuImage],0)">
 					</image>
 					<view class="popup-price u-h-200 u-flex-c-c u-m-l-20 u-w-400">
 						<view class="u-font-32 u-width-100 u-line-2 u-font-bold">
@@ -146,6 +170,9 @@
 			return {
 
 				info: {},
+				relatedGoods: [],
+				relatedPage: 1, // 下一页页码，0 表示已加载全部同类商品
+				relatedLoading: false,
 
 				id: '',
 				show: false,
@@ -157,8 +184,13 @@
 		onLoad(op) {
 
 			this.id = op.id
-			this.get_goods_info()
+			// 仅首次进入详情时加载推荐，加入购物车后刷新库存无需重复请求。
+			this.get_goods_info().then(() => this.get_related_goods())
 			this.get_comment_list()
+		},
+		// 滑到底部再加载后续商品，避免大分类一次请求全部规格数据。
+		onReachBottom() {
+			this.get_related_goods()
 		},
 		onHide() {
 			this.show = false
@@ -170,6 +202,12 @@
 			}
 		},
 		computed: {
+			// 规格图为空时取商品相册首图，单图展示和预览使用同一个地址。
+			skuImage() {
+				const thumb = this.attrData.thumb || this.info.thumb
+				const image = Array.isArray(thumb) ? thumb[0] : thumb
+				return image || this.info.image || ''
+			},
 			// 计算规格数据
 			attrData() {
 				if (this.info.sku && this.info.sku.sku_list) {
@@ -249,7 +287,6 @@
 			},
 			// 选择规格
 			selectType(item, child) {
-				console.log(item, child)
 				this.$set(this.typeInfo, item.id, child)
 			},
 			// 打开选择规格的对话框
@@ -273,10 +310,51 @@
 						id: this.id,
 					}
 					let res = await this.$u.api.get_goods_info(params)
-					console.log(res);
 					this.info = res.data
 				} catch (e) {
 					console.log(e);
+				}
+			},
+			// 打开推荐商品详情，购物车图标跟随整张商品卡片跳转。
+			goRelatedGoods(id) {
+				const url = '/pages/shop/goods-detail?id=' + id
+				// 从商城列表进入时只替换当前详情，返回时保留商城分类和滚动位置。
+				const pages = getCurrentPages()
+				const previous = pages[pages.length - 2]
+				const fromShop = previous && previous.route === 'pages/shop/index'
+				if (fromShop || pages.length >= 7) {
+					uni.redirectTo({ url })
+					return
+				}
+				uni.navigateTo({ url })
+			},
+			// 分页获取当前一级分类的全部在售商品，并排除当前商品。
+			async get_related_goods() {
+				const categoryId = Number(this.info.p_cate_id)
+				if (!(categoryId > 0) || !this.relatedPage || this.relatedLoading) return
+				this.relatedLoading = true
+				try {
+					const res = await this.$u.api.get_goods_list({
+						p_cate_id: categoryId,
+						page: this.relatedPage,
+						page_size: 20
+					})
+					// 只保留卡片需要的字段，减少微信页面传输的数据量。
+					const goods = res.data.data.filter(item => item.id != this.id)
+					for (const item of goods) {
+						this.relatedGoods.push({
+							id: item.id,
+							image: item.image,
+							goods_name: item.goods_name,
+							price: item.price
+						})
+					}
+					this.relatedPage = this.relatedPage < res.data.last_page ? this.relatedPage + 1 : 0
+				} catch (e) {
+					// 失败时保留已有卡片和页码，允许下次触底重试。
+					console.warn('同类商品加载失败', e)
+				} finally {
+					this.relatedLoading = false
 				}
 			},
 		}
@@ -286,6 +364,32 @@
 <style lang="scss" scoped>
 	.container {
 		padding-bottom: 150rpx;
+	}
+
+	.related-goods-card {
+		width: 346rpx;
+		overflow: hidden;
+		border-radius: 16rpx;
+		background-color: #fff;
+	}
+
+	.related-goods-image {
+		display: block;
+		width: 100%;
+		height: 346rpx;
+	}
+
+	.related-goods-name {
+		min-height: 76rpx;
+		line-height: 38rpx;
+		word-break: break-all;
+	}
+
+	.related-goods-cart {
+		width: 60rpx;
+		height: 60rpx;
+		border: 2rpx solid #ff5555;
+		border-radius: 50%;
 	}
 
 	.share,

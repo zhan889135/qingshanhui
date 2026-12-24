@@ -69,9 +69,7 @@
 					name: "file", // 上传文件的字段名
 					filetype: "image",
 					success: function(res) {
-						console.log(res, "成功");
 						let url = JSON.parse(res.data).data.url;
-						console.log(url, "url");
 						uni.downloadFile({
 							url,
 							success: (res) => {

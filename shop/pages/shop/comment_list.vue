@@ -49,8 +49,6 @@
 
 		methods: {
 			previewImage(urls, current) {
-				console.log(urls);
-				console.log(current);
 				uni.previewImage({
 					urls,
 					current

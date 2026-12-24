@@ -97,7 +97,6 @@
 				try {
 					let res = await this.$u.api.editAddress(obj)
 					if (res.code == 1) {
-						console.log(res);
 						this.getAddress()
 						this.$u.func.showToast(res.msg)
 					}
@@ -115,7 +114,6 @@
 				try {
 					let res = await this.$u.api.editAddress(obj)
 					if (res.code == 1) {
-						// console.log(res);
 						this.find_address_list()
 						this.$u.func.showToast(res.msg)
 					}
@@ -129,7 +127,6 @@
 				try {
 					let res = await this.$u.api.get_address_info()
 					if (res.code == 1) {
-						console.log(res);
 						this.address = res.data
 						if (res.data) {
 							this.addressList = res.data

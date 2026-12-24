@@ -24,6 +24,7 @@
                 <th width="50">ID</th>
                 <th>名称</th>
                 <th width="60">显示</th>
+                <th width="130">仅分销员可见</th>
                 <if condition="$parent_id == 0">
                     <!--<th width="80">首页显示</th>-->
                 </if>
@@ -40,6 +41,15 @@
                         <div class="layui-form">
                             <input type="checkbox" lay-skin="switch" lay-text="是|否" lay-filter="status" value="{$vo.id}" <if condition="$vo.status == 1">checked</if>>
                         </div>
+                    </td>
+                    <td>
+                        <if condition="$parent_id == 0">
+                            <div class="layui-form">
+                                <input type="checkbox" lay-skin="switch" lay-text="开|关" lay-filter="distribution_only" value="{$vo.id}" <if condition="$vo.distribution_only == 1">checked</if>>
+                            </div>
+                            <else/>
+                            <span class="text-muted">继承一级分类设置</span>
+                        </if>
                     </td>
                     <if condition="$parent_id == 0">
                         <!--<td>
@@ -68,24 +78,42 @@
         var layer = layui.layer, form = layui.form;
 
         form.on('switch(status)', function (data) {
-            setStatus(data.value, 'status', this.checked ? 1 : 0)
+            setStatus(this, 'status')
+        });
+
+        form.on('switch(distribution_only)', function (data) {
+            setStatus(this, 'distribution_only')
         });
 
         form.on('switch(is_home)', function (data) {
-            setStatus(data.value, 'is_home', this.checked ? 1 : 0)
+            setStatus(this, 'is_home')
         });
 
-        function setStatus(id, field, value) {
+        // 保存期间锁定当前开关，失败时恢复原值。
+        function setStatus(input, field) {
+            var checked = input.checked;
+            input.disabled = true;
+            form.render('checkbox');
             $.ajax({
-                url: '/admin/Category/set',
+                url: "{:url('Category/set')}",
                 type: "POST",
-                data: {id: id, field: field, value: value},
+                dataType: 'json',
+                data: {id: input.value, field: field, value: checked ? 1 : 0},
                 success: function (res) {
                     if (res.code === 1) {
                         layer.msg(res.msg, {icon: 1});
                     } else {
+                        input.checked = !checked;
                         layer.msg(res.msg, {icon: 7});
                     }
+                },
+                error: function () {
+                    input.checked = !checked;
+                    layer.msg('保存失败，请刷新后重试', {icon: 7});
+                },
+                complete: function () {
+                    input.disabled = false;
+                    form.render('checkbox');
                 }
             });
         }

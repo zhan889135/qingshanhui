@@ -210,6 +210,13 @@
 		},
 		onLoad(op) {
 			this.payData = JSON.parse(op.payData);
+			// 仅在服务订单首次进入时预填首位预约人，重新计价时保留手动修改。
+			if (this.payData.pageType == 1) {
+				const profile = this.userInfo || {};
+				const realName = String(profile.real_name || "").trim();
+				this.userList[0].username = realName || String(profile.nickname || "").trim();
+				this.userList[0].phone = String(profile.phone || "").trim();
+			}
 		},
 		// watch: {
 		// 	userList: {

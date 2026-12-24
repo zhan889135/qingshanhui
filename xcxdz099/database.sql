@@ -7935,6 +7935,7 @@ CREATE TABLE `cmf_shop_category` (
   `image` varchar(100) DEFAULT NULL COMMENT '图片',
   `status` tinyint(2) NOT NULL DEFAULT '1' COMMENT '1正常 2下架',
   `is_home` tinyint(4) DEFAULT '0' COMMENT '1首页显示',
+  `distribution_only` tinyint(1) NOT NULL DEFAULT '0' COMMENT '1仅分销员可见',
   `create_time` int(11) NOT NULL COMMENT '创建时间',
   `update_time` int(11) DEFAULT '0',
   `delete_time` int(11) DEFAULT '0',

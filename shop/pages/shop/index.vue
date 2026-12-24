@@ -63,6 +63,7 @@
 				bannerList: [],
 				dataList: [],
 				curSort: '',
+				categoryRequestId: 0,
 				sortList: [],
 				info: {},
 				keyword: '',
@@ -71,30 +72,19 @@
 			};
 		},
 		onLoad() {
-			this.get_category()
-			this.getBannerList()
-			// uni.$on('changeSort', (res) => {
-			// 	this.curSort = res.id
-			// 	this.$refs.paging.reload()
-			// })
 			uni.$on('reloadGoods', () => {
 				this.$refs.paging.reload()
 				this.getUserInfo()
 			})
 		},
 		onShow() {
-			let p_cate_id = uni.getStorageSync('p_cate_id') || ''
-			if (p_cate_id) {
-				this.curSort = p_cate_id
-				this.get_category(p_cate_id)
-				this.$refs.paging.reload()
-			}
+			// 商城是常驻标签页，每次显示时按当前账户重新获取可见分类和轮播。
+			const categoryId = uni.getStorageSync('p_cate_id')
+			if (categoryId) uni.removeStorageSync('p_cate_id')
+			this.get_category(categoryId)
+			this.getBannerList()
 			if (this.isLogin) this.getUserInfo()
 		},
-		onHide() {
-			uni.removeStorageSync('p_cate_id')
-		},
-
 		methods: {
 			goCar() {
 				if (!this.$u.func.checkLogin()) return
@@ -143,6 +133,11 @@
 			adLink(e, list) {
 				let data = list[e];
 				if (!data.url) return
+				const categoryPage = '/pages/shop/index';
+				if (data.url.indexOf(categoryPage + '?p_cate_id=') === 0) {
+					this.get_category(data.url.split('p_cate_id=')[1]);
+					return;
+				}
 				uni.navigateTo({
 					url: data.url,
 					fail() {
@@ -154,21 +149,21 @@
 			},
 			// 获取商品分类
 			async get_category(pid) {
+				// 丢弃较慢的旧请求，避免覆盖轮播指定的分类。
+				const requestId = ++this.categoryRequestId
 				try {
-					let params = {}
-					let res = await this.$u.api.get_category(params)
+					const res = await this.$u.api.get_category()
+					if (requestId !== this.categoryRequestId) return
 					this.sortList = res.data
-					// this.sortListChild = res.data[0]?.children || []
-					// this.sortList.unshift({
-					// 	id: 0,
-					// 	cate_name: '全部'
-					// })
-					if (pid) {
-						const target = res.data.find(item => item.id == pid)
-						this.curSort = target ? target.id : res.data[0].id
-					} else {
-						this.curSort = res.data[0].id
+					const target = this.sortList.find(item => item.id == pid)
+					if (pid && !target) {
+						uni.showToast({ title: '轮播关联的商品分类不可用', icon: 'none' })
 					}
+					// 返回商城时保留可见分类及滚动位置。原分类失效才重选。
+					if (!target && this.sortList.some(item => item.id == this.curSort)) return
+					const selected = target || this.sortList[0]
+					this.dataList = []
+					this.curSort = selected ? selected.id : ''
 					this.$refs.paging.reload()
 				} catch (e) {
 					console.log(e);
@@ -176,6 +171,11 @@
 			},
 			// 获取商品列表（右侧直接展示商品列表）
 			async queryList(page) {
+				// 无可见分类时禁止向列表接口发送空分类条件。
+				if (!this.curSort) {
+					this.$refs.paging.complete([])
+					return
+				}
 				try {
 					let params = {
 						page,
@@ -183,6 +183,7 @@
 						keyword: this.keyword
 					}
 					let res = await this.$u.api.get_goods_list(params)
+					if (params.p_cate_id !== this.curSort) return
 					this.$refs.paging.complete(res.data.data);
 				} catch (e) {
 					console.log(e);

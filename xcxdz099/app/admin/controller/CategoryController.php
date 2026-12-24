@@ -50,6 +50,8 @@ class CategoryController extends AdminBaseController
         }
         if ($this->request->isPost()) {
             $data = $this->request->param();
+            // 下级分类继承一级分类，未勾选时明确保存为关闭。
+            $data['distribution_only'] = (int)$parent_id === 0 && ($data['distribution_only'] ?? 0) == 1 ? 1 : 0;
 
             if (empty($info)) {
                 $res = $model->create($data);
@@ -82,14 +84,26 @@ class CategoryController extends AdminBaseController
         }
     }
 
+    /** 保存分类列表的开关状态，分销员限制仅适用于一级分类。 */
     public function set()
     {
         $id = $this->request->param('id');
         $value = $this->request->param('value');
         $field = $this->request->param('field');
 
+        if (!$this->request->isPost() || !in_array($field, ['status', 'is_home', 'distribution_only'], true)) {
+            $this->error('不支持的分类设置');
+        }
+        if (!filter_var($id, FILTER_VALIDATE_INT) || !in_array($value, ['0', '1', 0, 1], true)) {
+            $this->error('分类或开关值无效');
+        }
+
         $model = new CategoryModel();
-        $res = $model->update([$field => $value], ['id' => $id]);
+        $category = $model->find($id);
+        if (!$category || ($field === 'distribution_only' && $category['parent_id'] != 0)) {
+            $this->error('分类不存在或不支持该设置');
+        }
+        $res = $category->save([$field => (int)$value]);
         if ($res) {
             $this->success("设置成功！");
         } else {

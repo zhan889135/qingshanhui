@@ -48,13 +48,14 @@ class OrderController extends AdminBaseController
         return $this->fetch();
     }
 
+    /** 导出筛选范围内的全部订单，按下单时的商品名称分列统计数量。 */
     public function excelExport()
     {
         [$map, $status_map] = $this->buildFilter();
 
         $model = new OrderModel();
         $list = $model->alias('a')
-            ->field('a.*,b.nickname promote_name,b.phone promote_phone')
+            ->field('a.*')
             ->leftJoin('member b', 'a.promote_id = b.id')
             ->where($map)
             ->where($status_map)
@@ -62,41 +63,54 @@ class OrderController extends AdminBaseController
             ->select();
 
         OrderModel::preloadRelations($list);
-        $this->appendOrderAccessors($list, ['is_pay_type', 'goods_list', 'status_desc', 'shop_info', 'user_info']);
-
-        $list = $list->each(function ($item) {
-            $item['create_time'] = date('Y-m-d H:i', $item['create_time']);
-            $item['pay_time'] = !empty($item['pay_time']) ? date('Y-m-d H:i', $item['pay_time']) : '';
-
-            $detail = '';
-            foreach ($item['goods_list'] as $key => $val) {
-                $detail .= "{$val['goods_name']} {$val['sku_value']} [* {$val['count']}]\n";
-            }
-            $item['detail'] = $detail;
-            $item['is_take_type'] = $item['take_type'] == 1 ? '快递发货' : '门店自提';
-            $item['nickname'] = $item['user_info']['nickname'] ?? '';
-
-            return $item;
-        })->toArray();
-
         $headerRow = [
-            ['rowName' => '订单号', 'rowVal' => 'order_num', 'width' => 30],
-            ['rowName' => '用户', 'rowVal' => 'nickname', 'width' => 30],
-            ['rowName' => '姓名', 'rowVal' => 'username', 'width' => 30],
-            ['rowName' => '手机号', 'rowVal' => 'user_phone', 'width' => 30],
-            ['rowName' => '地址', 'rowVal' => 'user_address', 'width' => 30],
-            ['rowName' => '业务员', 'rowVal' => 'promote_name', 'width' => 30],
-            ['rowName' => '业务员手机号', 'rowVal' => 'promote_phone', 'width' => 30],
-            ['rowName' => '商品', 'rowVal' => 'detail', 'width' => 60],
-            ['rowName' => '金额', 'rowVal' => 'amount', 'width' => 30],
-            ['rowName' => '类型', 'rowVal' => 'is_take_type', 'width' => 30],
-            ['rowName' => '状态', 'rowVal' => 'status_desc', 'width' => 30],
-            ['rowName' => '支付方式', 'rowVal' => 'is_pay_type', 'width' => 30],
-            ['rowName' => '支付时间', 'rowVal' => 'pay_time', 'width' => 30],
-            ['rowName' => '创建时间', 'rowVal' => 'create_time', 'width' => 30],
+            ['rowName' => '订单号', 'rowVal' => 'order_num', 'width' => 26],
+            ['rowName' => '用户', 'rowVal' => 'nickname', 'width' => 18],
+            ['rowName' => '姓名', 'rowVal' => 'username', 'width' => 16],
+            ['rowName' => '手机号', 'rowVal' => 'user_phone', 'width' => 17],
+            ['rowName' => '地址', 'rowVal' => 'user_address', 'width' => 56, 'wrap' => true],
         ];
+
+        // 商品名只作表头，内部用独立列键，避免商品与订单字段重名。
+        $goodsColumns = [];
+        $rows = [];
+        foreach ($list as $order) {
+            $row = $order->getData();
+            $row['is_take_type'] = $order['take_type'] == 1 ? '快递发货' : '门店自提';
+            $row['nickname'] = $order['user_info']['nickname'] ?? '';
+            $row['status_desc'] = $order['status_desc'];
+            $row['amount'] = (float)$order['amount'];
+
+            foreach ($order['goods_list'] as $detail) {
+                $name = trim($detail['goods_name']);
+                if (!isset($goodsColumns[$name])) {
+                    $goodsColumns[$name] = 'goods_qty_' . count($goodsColumns);
+                    $headerRow[] = [
+                        'rowName' => $name,
+                        'rowVal' => $goodsColumns[$name],
+                        // 长商品名在表头换行，减少横向滚动。
+                        'width' => max(13, min(26, mb_strwidth($name, 'UTF-8') + 5)),
+                        'default' => '-',
+                        'sum' => true,
+                    ];
+                }
+                // 同一订单内的同名商品（包括不同规格）累加到同一列。
+                $key = $goodsColumns[$name];
+                $row[$key] = ($row[$key] ?? 0) + (int)$detail['count'];
+            }
+            $rows[] = $row;
+        }
+
+        $headerRow = array_merge($headerRow, [
+            ['rowName' => '订单金额', 'rowVal' => 'amount', 'width' => 17, 'sum' => true, 'format' => '#,##0.00'],
+            ['rowName' => '类型', 'rowVal' => 'is_take_type', 'width' => 14],
+            ['rowName' => '状态', 'rowVal' => 'status_desc', 'width' => 19],
+        ]);
         $Excel = new ExcelPlugin();
-        $Excel->excelExport($list, $headerRow, ['fileName' => '订单列表']);
+        $Excel->excelExport($rows, $headerRow, [
+            'fileName' => '订单列表',
+            'goodsCount' => count($goodsColumns),
+        ]);
     }
 
     public function details()

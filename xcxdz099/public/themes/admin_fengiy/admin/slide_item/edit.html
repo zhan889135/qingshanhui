@@ -25,18 +25,25 @@
                                 <option value="">无连接</option>
                                 <option value="1" {$result.target=='1'?'selected':''}>服务</option>
                                 <option value="2" {$result.target=='2'?'selected':''}>活动</option>
-                                <option value="3" {$result.target=='3'?'selected':''}>商品</option>
+                                <option value="3" {$result.target=='3'?'selected':''}>商品详情</option>
                                 <option value="4" {$result.target=='4'?'selected':''}>知识科普资讯</option>
                                 <option value="5" {$result.target=='5'?'selected':''}>知识科普视频</option>
                                 <option value="6" {$result.target=='6'?'selected':''}>优惠券</option>
+                                <option value="7" {$result.target=='7'?'selected':''}>商品分类</option>
                             </select>
                         </td>
                     </tr>
                     <tr>
-                        <th>链接ID</th>
+                        <th id="slide-url-label">链接ID</th>
                         <td>
+                            <select class="form-control" id="category_id" style="width: 400px" disabled>
+                                <option value="">请选择商品分类</option>
+                                <volist name="categoryList" id="category">
+                                    <option value="{$category.id}" {$result.url==$category.id?'selected':''}>{$category.cate_name}</option>
+                                </volist>
+                            </select>
                             <input class="form-control" type="text" name="post[url]" id="keywords" value="{$result.url}"
-                                   style="width: 400px" placeholder="请输入服务/活动/商品..对应ID，优惠券填写分类ID「分类管理 → 优惠券分类」">
+                                   style="width: 400px" placeholder="请输入服务、活动、优惠券或历史商品详情 ID">
                         </td>
                     </tr>
                     <!--<tr>
@@ -92,5 +99,19 @@
     </form>
 </div>
 <script type="text/javascript" src="__STATIC__/js/admin.js"></script>
+<script type="text/javascript">
+    // 商品分类跳转使用分类下拉框，其他类型继续使用原链接编号输入框。
+    function updateSlideTargetFields() {
+        var isGoodsCategory = $('#target').val() === '7';
+        $('#slide-url-label').text(isGoodsCategory ? '商品分类' : '链接ID');
+        $('#category_id').attr('name', isGoodsCategory ? 'post[url]' : '');
+        $('#keywords').attr('name', isGoodsCategory ? '' : 'post[url]');
+        $('#category_id').prop('disabled', !isGoodsCategory).toggle(isGoodsCategory);
+        $('#keywords').prop('disabled', isGoodsCategory).toggle(!isGoodsCategory);
+    }
+
+    $('#target').on('change', updateSlideTargetFields);
+    updateSlideTargetFields();
+</script>
 </body>
 </html>

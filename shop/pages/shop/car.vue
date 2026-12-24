@@ -165,7 +165,6 @@
 
 			// 操作购物车
 			async set_cart(e, item, count2) {
-				console.log(item, e, count2);
 				if (!this.$u.func.checkLogin()) return
 				let count = e.value
 				if (!count) {
@@ -203,7 +202,6 @@
 					}
 					if (count > 0) params.count = count
 					if (!count) params.delete = 1
-					console.log(params);
 					// return
 					let res = await this.$u.api.set_cart(params)
 					if (!count) this.queryList()

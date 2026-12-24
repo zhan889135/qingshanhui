@@ -649,6 +649,17 @@ export default {
       let data = list[e];
       if (!data.url) return;
       console.log(data);
+      // 商品分类轮播先保存分类编号，商城 tab 显示时再加载对应商品。
+      const categoryPage = '/pages/shop/index';
+      if (data.url.indexOf(categoryPage + '?p_cate_id=') === 0) {
+        const categoryId = data.url.split('p_cate_id=')[1];
+        uni.setStorageSync('p_cate_id', categoryId);
+        uni.switchTab({
+          url: categoryPage,
+        });
+        return;
+      }
+
       uni.navigateTo({
         url: data.url,
         fail() {

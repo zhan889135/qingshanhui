@@ -11,7 +11,9 @@ namespace api\wxapp\controller;
 use api\home\model\SlideItemModel;
 use app\admin\model\AgreementModel;
 use app\admin\model\AreaModel;
+use app\admin\model\CategoryModel;
 use app\admin\model\CommonModel;
+use app\admin\model\GoodsModel;
 use app\admin\model\MemberModel;
 use app\admin\model\NavMenuModel;
 use cmf\lib\Upload;
@@ -32,11 +34,37 @@ class PublicController extends AuthController
     {
         $info = cmf_get_option('set_config');
 
-        $info['app_logo'] = cmf_get_asset_url($info['app_logo'] ?? '');
-        $info['coupon_img'] = cmf_get_asset_url($info['coupon_img'] ?? '');
+        // 兼容历史数据库中未带项目附件前缀的路径，避免旧图片继续返回 404。
+        $info['app_logo'] = cmf_get_asset_url($this->normalizeAssetKey($info['app_logo'] ?? ''));
+        $info['coupon_img'] = cmf_get_asset_url($this->normalizeAssetKey($info['coupon_img'] ?? ''));
         $info['refund_desc'] = !empty($info['refund_desc']) ? explode('/', $info['refund_desc']) : '';
 
         $this->success("请求成功！", $info);
+    }
+
+    /**
+     * 为旧附件路径补充项目目录前缀。
+     *
+     * @param string $assetKey 数据库存储的附件路径
+     * @return string 规范化后的附件路径
+     */
+    private function normalizeAssetKey($assetKey)
+    {
+        if ($assetKey === '' || preg_match('/^(https?:)?\\/\\//i', $assetKey) || strpos($assetKey, '/') === 0) {
+            return $assetKey;
+        }
+
+        $prefix = trim((string)env('UPLOAD_PATH_PREFIX', 'qingshanhui'), '/\\');
+        if ($prefix === '' || strpos($assetKey, $prefix . '/') === 0) {
+            return $assetKey;
+        }
+
+        // 仅处理项目附件目录，避免改写其他业务使用的相对路径。
+        if (preg_match('/^(?:xcxdz099\\/)?(?:admin|default|wxapp|ueditor|qr_code|wx_qrcode)\\//i', $assetKey)) {
+            return $prefix . '/' . ltrim($assetKey, '/');
+        }
+
+        return $assetKey;
     }
 
     /**
@@ -74,15 +102,36 @@ class PublicController extends AuthController
             4 => '/pages/public/content?isInfo=1&id=',
             5 => '/pages/knowledge/video-detail?id=',
             6 => '/pages/index/get-coupon?cate_id=',
+            7 => '/pages/shop/index?p_cate_id=',
         ];
 
         $model = new SlideItemModel();
-        $list = $model->field("id,title,image,target,url")->where(['slide_id' => $data['slide_id'], 'status' => 1])->order('list_order,id desc')->select()->each(function ($item) use ($url_arr) {
-            if (!empty($url_arr[$item['target']])) {
+        $list = $model->field("id,title,image,target,url")
+            ->where(['slide_id' => $data['slide_id'], 'status' => 1])
+            ->order('list_order,id desc')->select();
+
+        // 隐藏指向专属分类和对应商品的轮播，避免普通用户点击后进入无权限页面。
+        $hiddenIds = CategoryModel::hiddenIds($this->user_info);
+        if ($hiddenIds) {
+            $goodsIds = $list->where('target', 3)->column('url');
+            $hiddenGoods = $goodsIds ? GoodsModel::whereIn('id', $goodsIds)
+                ->whereIn('p_cate_id', $hiddenIds)->column('id') : [];
+            $list = $list->filter(function ($item) use ($hiddenIds, $hiddenGoods) {
+                if ($item['target'] == 7) return !in_array($item['url'], $hiddenIds);
+                if ($item['target'] == 3) return !in_array($item['url'], $hiddenGoods);
+                return true;
+            })->values();
+        }
+
+        $list = $list->each(function ($item) use ($url_arr) {
+            if ((int)$item['target'] === 7 && empty($item['url'])) {
+                $item['url'] = '';
+            } elseif (!empty($url_arr[$item['target']])) {
                 $item['url'] = "{$url_arr[$item['target']]}{$item['url']}";
             } else {
                 $item['url'] = '';
             }
+
             return $item;
         })->toArray();
 

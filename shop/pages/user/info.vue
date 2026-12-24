@@ -196,9 +196,7 @@ export default {
         filePath: path,
         name: "file",
         success: async (res) => {
-          console.log(res.data);
           let obj = JSON.parse(res.data);
-          console.log("555", obj.data.filepath);
           this.form.avatar = obj.data.url;
           // this.submitBtn({
           // 	avatar: obj.data.filepath
@@ -316,7 +314,6 @@ export default {
     submitBtn(key, value) {
       let params = {};
       params[key] = value;
-      console.log(params);
       this.$u.api
         .updateMember(params)
         .then((res) => {
@@ -329,8 +326,6 @@ export default {
     },
     // 获取用户头像
     chooseAvatar(e) {
-      console.log("我只写了");
-      console.log(e);
       var that = this;
       that.form.avatar = e.detail.avatarUrl;
       uni.uploadFile({
@@ -343,8 +338,6 @@ export default {
         success: (uploadFileRes) => {
           let res = JSON.parse(uploadFileRes.data);
           that.filepath = res.data.filepath;
-          console.log(uploadFileRes, "uploadFileRes");
-          console.log(that.filepath, "that.filepaththat.filepaththat.filepath");
           this.submitBtn("avatar", that.filepath);
         },
         fail: (err) => {

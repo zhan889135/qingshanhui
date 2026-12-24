@@ -599,6 +599,9 @@ class OrderController extends AuthController
 
         //分销员下单按分销价结算（分销价为空时回落为商品价）
         $is_distribution = GoodsModel::isDistributor($this->user_info) ? 1 : 0;
+        if (!CategoryModel::isVisibleToUser($goods['p_cate_id'] ?? 0, $is_distribution)) {
+            throw new \Exception('无权购买该分类下的商品');
+        }
 
         $data = [];
         $data['order_num'] = $order_num;

@@ -54,15 +54,12 @@
 						id: this.id,
 					}
 					let res = await this.$u.api.get_info_service(params)
-					console.log(res);
 					this.dataList = res.data.comment_list
 				} catch (e) {
 					console.log(e);
 				}
 			},
 			previewImage(urls, current) {
-				console.log(urls);
-				console.log(current);
 				uni.previewImage({
 					urls,
 					current

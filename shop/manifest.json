@@ -59,9 +59,6 @@
         "permission" : {
             "scope.userLocation" : {
                 "desc" : "方便定位"
-            },
-            "scope.address" : {
-                "desc" : "用于一键导入微信收货地址，方便下单配送"
             }
         },
         "requiredPrivateInfos" : [ "chooseLocation", "getLocation", "chooseAddress" ]

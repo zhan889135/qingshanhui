@@ -213,11 +213,9 @@
 		},
 		onLoad(op) {
 			uni.$on('changeAddress', (res) => {
-				console.log(res, 'res');
 				this.address = res
 			})
 			uni.$on('changeShop', (res) => {
-				console.log(res, 'res');
 				this.shop_info = res
 				this.pay(1)
 			})
@@ -276,7 +274,6 @@
 			},
 			// 添加商城订单
 			async pay(isShow, isdefaultCoupon) {
-				console.log("我执行了");
 				if (!this.address.id && !isShow && this.curTab != 2) return this.$u.toast("请选择收货地址")
 				try {
 					let params = {}

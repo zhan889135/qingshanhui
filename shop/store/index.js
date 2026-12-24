@@ -4,7 +4,8 @@ Vue.use(Vuex)
 
 const settings = require('../common/settings')
 const apiUrl = process.env.NODE_ENV === 'development' ? settings.devUrl : settings.prodUrl
-const uploadHostUrl = apiUrl.replace(/\/(?:[^/]+\/)?api(?:\.php)?\/?$/, '')
+// 附件从站点根目录加载，只取协议、域名和端口，兼容带子目录的接口地址。
+const uploadHostUrl = apiUrl.split('/').slice(0, 3).join('/')
 const uploadRootUrl = uploadHostUrl + '/upload/qingshanhui/xcxdz099/'
 
 let lifeData = {};

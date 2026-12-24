@@ -109,7 +109,6 @@
 			scanCode() {
 				uni.scanCode({
 					success: (e) => {
-						console.log(e.result);
 						if (!e.result) return
 						let arr = e.result.split('_')
 						if (arr[1] != 1 && arr[1] != 2) return this.$u.toast("二维码错误")
